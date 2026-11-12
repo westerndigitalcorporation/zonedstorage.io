@@ -122,7 +122,6 @@ const sidebars = {
       items: [
         'applications/index',
         'applications/zenfs',
-        'applications/zonar'
       ],
     },
     {
@@ -138,7 +137,8 @@ const sidebars = {
         'tools/libzbd',
         'tools/libnvme',
         'tools/tcmu-runner',
-        'tools/qemu'
+        'tools/qemu',
+        'tools/zonar'
       ],
     },
     {
