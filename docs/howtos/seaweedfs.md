@@ -26,7 +26,7 @@ zoned-device support.
 :::info System Requirements
 - Linux kernel: 6.15+ with CONFIG_XFS_FS and CONFIG_XFS_RT enabled
 - xfsprogs: 6.15+
-- *SeaweedFS*: tested with release 4.52 (`weed` binary for linux amd64)
+- *SeaweedFS*: tested with release 4.56 (`weed` binary for linux amd64)
 - A conventional (random-write) disk, typically an SSD, for the master and
   filer metadata
 :::
@@ -56,7 +56,7 @@ Check the kernel and xfsprogs versions against the requirements above.
 
 ```plaintext
 # uname -r
-6.17.7
+6.17.0
 # mkfs.xfs -V
 mkfs.xfs version 6.19.0
 ```
@@ -77,7 +77,7 @@ meta-data=/dev/sda               isize=512    agcount=4, agsize=131072 blks
 data     =                       bsize=4096   blocks=524288, imaxpct=25
          =                       sunit=0      swidth=0 blks
 naming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=1
-log      =internal log           bsize=4096   blocks=25087, version=2
+log      =internal log           bsize=4096   blocks=16384, version=2
          =                       sectsz=4096  sunit=1 blks, lazy-count=1
 realtime =internal               extsz=4096   blocks=16252928, rtextents=16252928
          =                       rgcount=248  rgsize=65536 extents
@@ -143,11 +143,11 @@ roles. Download the release archive for your architecture from the
 and install it.
 
 ```plaintext
-# curl -LO https://github.com/seaweedfs/seaweedfs/releases/download/4.52/linux_amd64.tar.gz
+# curl -LO https://github.com/seaweedfs/seaweedfs/releases/download/4.56/linux_amd64.tar.gz
 # tar xzf linux_amd64.tar.gz
 # install -m 755 weed /usr/local/bin/weed
 # weed version
-version 30GB 4.52 984eac6a790be89e2a11de175a7413e1e3e32dd3 linux amd64
+version 30GB 4.56 604d3910123912cf3e0e4208b0bd38f117373fa7 linux amd64
 ```
 
 The `30GB` in the version string is the maximum volume size of this build.
@@ -218,12 +218,12 @@ it back from the volume server, and compare the checksums.
 ```plaintext
 $ head -c 200M /dev/urandom > sample.bin
 $ sha256sum sample.bin
-e9f3dc839ed3f16fb2aecf12a85f319f25a588b1b1870e694450d97b624b66b2  sample.bin
+421bf1945c904e79d1bb4a23fb43a479fe388f3bb0569d0ccae0b0afe2a1bd10  sample.bin
 $ weed upload -master=127.0.0.1:9333 sample.bin
-[{"fileName":"sample.bin","url":"127.0.0.1:8080/1,0117eddfdf","fid":"1,0117eddfdf","size":209715200}]
-$ curl -s -o download.bin http://127.0.0.1:8080/1,0117eddfdf
+[{"fileName":"sample.bin","url":"127.0.0.1:8080/4,01e186d61d","fid":"4,01e186d61d","size":209715200}]
+$ curl -s -o download.bin http://127.0.0.1:8080/4,01e186d61d
 $ sha256sum download.bin
-e9f3dc839ed3f16fb2aecf12a85f319f25a588b1b1870e694450d97b624b66b2  download.bin
+421bf1945c904e79d1bb4a23fb43a479fe388f3bb0569d0ccae0b0afe2a1bd10  download.bin
 ```
 
 Repeat the upload and checksum comparison through the filer HTTP API, using a path name.
@@ -233,7 +233,7 @@ $ curl -s -F file=@sample.bin http://127.0.0.1:8888/docs/
 {"name":"sample.bin","size":209715200}
 $ curl -s -o filer.bin http://127.0.0.1:8888/docs/sample.bin
 $ sha256sum filer.bin
-e9f3dc839ed3f16fb2aecf12a85f319f25a588b1b1870e694450d97b624b66b2  filer.bin
+421bf1945c904e79d1bb4a23fb43a479fe388f3bb0569d0ccae0b0afe2a1bd10  filer.bin
 ```
 
 To test the S3 API, create a bucket, upload the file and compare its checksum.
@@ -245,7 +245,7 @@ $ curl -s -X PUT http://127.0.0.1:8333/mybucket -o /dev/null -w "%{http_code}\n"
 $ curl -s -T sample.bin http://127.0.0.1:8333/mybucket/sample.bin -o /dev/null -w "%{http_code}\n"
 200
 $ curl -s http://127.0.0.1:8333/mybucket/sample.bin | sha256sum
-e9f3dc839ed3f16fb2aecf12a85f319f25a588b1b1870e694450d97b624b66b2  -
+421bf1945c904e79d1bb4a23fb43a479fe388f3bb0569d0ccae0b0afe2a1bd10  -
 ```
 
 ### 7. Verify the Data Is on the Zoned Drives
@@ -255,22 +255,22 @@ List the volume files on the zoned file systems. Each S3 bucket is a separate
 
 ```plaintext
 # ls -l /mnt/disk2
-total 307260
--rw-r--r-- 1 root root 92275928 Nov  3 14:30 2.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 2.vif
--rw-r--r-- 1 root root 41943608 Nov  3 14:30 4.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 4.vif
--rw-r--r-- 1 root root 46137968 Nov  3 14:30 6.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 6.vif
--rw-r--r-- 1 root root 41943528 Nov  3 14:30 mybucket_10.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 mybucket_10.vif
--rw-r--r-- 1 root root 20971768 Nov  3 14:30 mybucket_12.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 mybucket_12.vif
--rw-r--r-- 1 root root 37749176 Nov  3 14:30 mybucket_14.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 mybucket_14.vif
--rw-r--r-- 1 root root 33554824 Nov  3 14:30 mybucket_8.dat
--rw-r--r-- 1 root root      194 Nov  3 14:30 mybucket_8.vif
--rw-r--r-- 1 root root       36 Nov  3 14:30 vol_dir.uuid
+total 262220
+-rw-r--r-- 1 root root 50332328 Nov 30 23:15 2.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 2.vif
+-rw-r--r-- 1 root root 54527592 Nov 30 23:15 4.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 4.vif
+-rw-r--r-- 1 root root 50332328 Nov 30 23:15 6.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 6.vif
+-rw-r--r-- 1 root root 20972008 Nov 30 23:15 mybucket_10.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 mybucket_10.vif
+-rw-r--r-- 1 root root 29360808 Nov 30 23:15 mybucket_12.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 mybucket_12.vif
+-rw-r--r-- 1 root root 16777608 Nov 30 23:15 mybucket_14.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 mybucket_14.vif
+-rw-r--r-- 1 root root 46138408 Nov 30 23:15 mybucket_8.dat
+-rw-r--r-- 1 root root      194 Nov 30 23:15 mybucket_8.vif
+-rw-r--r-- 1 root root       36 Nov 30 23:15 vol_dir.uuid
 ```
 
 The *realtime* attribute (`r`) shows that the volume files are stored on the
@@ -288,30 +288,23 @@ r---------------X /mnt/disk2/mybucket_8.dat
 ```
 
 `xfs_bmap` lists file extents on the realtime device under *RT-BLOCK-RANGE*.
-In this example, all extents are in realtime group (zone) 29.
+In this example, *4.dat* is a single extent in realtime group (zone) 19.
 
 ```plaintext
-# xfs_bmap -v /mnt/disk2/2.dat
-/mnt/disk2/2.dat:
+# xfs_bmap -v /mnt/disk2/4.dat
+/mnt/disk2/4.dat:
  EXT: FILE-OFFSET      RT-BLOCK-RANGE      RG RG-OFFSET         TOTAL
-   0: [0..4095]:       19398656..19402751  29 (0..4095)          4096
-   1: [4096..6143]:    19421184..19423231  29 (22528..24575)     2048
-   2: [6144..8191]:    19410944..19412991  29 (12288..14335)     2048
-   3: [8192..16383]:   19402752..19410943  29 (4096..12287)      8192
-   4: [16384..18431]:  19417088..19419135  29 (18432..20479)     2048
-   5: [18432..22527]:  19412992..19417087  29 (14336..18431)     4096
-   6: [22528..24575]:  19419136..19421183  29 (20480..22527)     2048
-   7: [24576..180231]: 19423232..19578887  29 (24576..180231)  155656
+   0: [0..106503]:     14155776..14262279  19 (0..106503)      106504
 ```
 
-Realtime group 29 corresponds to drive zone 37, after the drive's 8
-conventional zones. The zone write pointer is at sector 0x2c008 (180232
-sectors), matching the end of *2.dat* shown above. The volume data was
+Realtime group 19 corresponds to drive zone 27, after the drive's 8
+conventional zones. The zone write pointer is at sector 0x1a008 (106504
+sectors), matching the end of *4.dat* shown above. The volume data was
 written sequentially into this zone.
 
 ```plaintext
-# blkzone report -o 0x1280000 -c 1 /dev/sdb
-  start: 0x001280000, len 0x080000, cap 0x080000, wptr 0x02c008 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+# blkzone report -o 0xd80000 -c 1 /dev/sdb
+  start: 0x000d80000, len 0x080000, cap 0x080000, wptr 0x01a008 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
 ```
 
 ## Volume Preallocation and Vacuum
@@ -333,21 +326,26 @@ fallocate: Operation not supported
 failure. Writes to the volume still succeed.
 
 ```plaintext
-W1103 14:17:24.470603 volume_create_linux.go:24 Preallocate 1073741824 bytes disk space for /mnt/disk1/prealloc_15.dat: operation not supported
+W1130 23:29:54.808073 volume_create_linux.go:24 Preallocate 1073741824 bytes disk space for /mnt/disk3/prealloc_1.dat: operation not supported
 ```
 
 The volume server still requires free space equal to the full preallocation
-size to vacuum the volume. In tests with `-volumePreallocate`, vacuuming
-failed when file system free space fell below the volume size limit, even
-when most of the volume contained deleted data:
+size to vacuum the volume. In a test with `-volumePreallocate` on a 3 GiB
+zoned file system holding two full 1 GB volumes, vacuuming failed once free
+space fell below the volume size limit, even though 255 of the 256 needles in
+the volume had been deleted:
 
 ```plaintext
-E1103 14:21:25.115826 volume_grpc_vacuum.go:79 failed compact volume 40: insufficient free space for compaction in /mnt/disk3: need 1073741824 bytes (data: 1073741824, ...
+E1130 23:33:00.414224 volume_grpc_vacuum.go:79 failed compact volume 2: insufficient free space for compaction in /mnt/disk3: need 1073741841 bytes (data: 1073741824, index: 17, ...
 ```
 
 **Do not set `-volumePreallocate`**; it is off by default. Zoned *XFS* writes
-data sequentially without it. In the test above, disabling the option
-allowed the same vacuum to complete on the same nearly full file system.
+data sequentially without it. In the test above, restarting the master
+without the option allowed the same vacuum to complete on the same nearly
+full file system: the volume shrank from 1 GB to 4 MiB, and the remaining
+needle passed checksum verification. Without the option, tracing the volume
+server with *strace* during the uploads showed no *fallocate()* calls; volume
+files are opened with buffered I/O (no *O_DIRECT*).
 
 ### Vacuum (Compaction) Works Unchanged
 
@@ -365,20 +363,21 @@ $ curl -s -X DELETE http://127.0.0.1:8888/docs/sample.bin
 $ printf "lock\nvolume.vacuum -garbageThreshold=0.3\nunlock\n" | weed shell -master=127.0.0.1:9333
 ```
 
-In this test, *2.dat* shrank from 92 MB to 38 MB, and its data moved to a new
-zone (realtime group 39).
+In this test, *4.dat* shrank from 55 MB to 21 MB, and its data moved to a new
+zone (realtime group 30).
 
 ```plaintext
-# ls -l /mnt/disk2/2.dat
--rw-r--r-- 1 root root 37749248 Nov  3 14:31 /mnt/disk2/2.dat
-# xfs_bmap -v /mnt/disk2/2.dat
-/mnt/disk2/2.dat:
+# ls -l /mnt/disk2/4.dat
+-rw-r--r-- 1 root root 20972712 Nov 30 23:16 /mnt/disk2/4.dat
+# xfs_bmap -v /mnt/disk2/4.dat
+/mnt/disk2/4.dat:
  EXT: FILE-OFFSET      RT-BLOCK-RANGE      RG RG-OFFSET        TOTAL
-   0: [0..2047]:       24641536..24643583  39 (0..2047)         2048
-   1: [2048..28671]:   24645632..24672255  39 (4096..30719)    26624
-   2: [28672..30719]:  24643584..24645631  39 (2048..4095)      2048
-   3: [30720..73735]:  24672256..24715271  39 (30720..73735)   43016
+   0: [0..40967]:      19922944..19963911  30 (0..40967)       40968
 ```
+
+Objects stored in other needles of the vacuumed volumes, such as the copy
+uploaded through `weed upload` and the S3 object, still passed checksum
+verification after vacuum.
 
 After vacuum deletes the old volume file, *XFS* can reset any zones left with
 no valid data. Zones shared with other files require garbage collection
