@@ -23,10 +23,10 @@ standard file I/O and needs no zoned-device support.
 :::info System Requirements
 - Linux kernel: 6.15+ with CONFIG_XFS_FS and CONFIG_XFS_RT enabled
 - xfsprogs: 6.15+
-- *Garage* v2.5.0 (tested with the official static binary,
+- *Garage* v2.6.0 (tested with the official static binary,
   *x86_64-unknown-linux-musl*), and an S3 client (tested with *aws-cli* 2.39.3
   from the *amazon/aws-cli* container image)
-- Tested on kernel 6.17.7 with xfsprogs 6.19.0
+- Tested on kernel 6.17 with xfsprogs 6.19.0
 :::
 
 ## How It Fits Together
@@ -174,13 +174,13 @@ Download the static binary for your architecture from the
 [*Garage* download page](https://garagehq.deuxfleurs.fr/download/):
 
 ```plaintext
-# curl -o /usr/local/bin/garage https://garagehq.deuxfleurs.fr/_releases/v2.5.0/x86_64-unknown-linux-musl/garage
+# curl -o /usr/local/bin/garage https://garagehq.deuxfleurs.fr/_releases/v2.6.0/x86_64-unknown-linux-musl/garage
 # chmod +x /usr/local/bin/garage
 $ garage --version
-garage v2.5.0 [features: bundled-libs, consul-discovery, fjall, journald, k2v, kubernetes-discovery, lmdb, metrics, sqlite, syslog, telemetry-otlp]
+garage v2.6.0 [features: bundled-libs, consul-discovery, fjall, journald, k2v, kubernetes-discovery, lmdb, metrics, sqlite, syslog, telemetry-otlp, webadmin]
 ```
 
-The `dxflrs/garage:v2.5.0` container image contains the same binary. With a
+The `dxflrs/garage:v2.6.0` container image contains the same binary. With a
 container, bind-mount */etc/garage.toml*, the metadata directory and each
 zoned mount point at the same paths inside the container. The tests in this
 guide used the binary directly.
@@ -227,12 +227,18 @@ $ RUST_LOG=garage=info garage server
 INFO garage::server: Loading configuration from /etc/garage.toml...
 INFO garage_db::lmdb_adapter: Opening LMDB database at: /var/lib/garage/meta/db.lmdb
 INFO garage_rpc::system: Generating new node key pair.
-INFO garage_rpc::system: Node ID of this node: 61ccebbd48f26aa8
+INFO garage_rpc::system: Node ID of this node: b8fba3e2433adb16
 ...
 INFO garage_net::netapp: Listening on [::]:3901
 INFO garage_api_common::generic_server: S3 API server listening on http://[::]:3900
 INFO garage_api_common::generic_server: Admin API server listening on http://[::]:3903
 ```
+
+Since v2.6.0, the official binaries also serve a web interface for cluster
+administration on the admin API port, at *http://127.0.0.1:3903/ui/*. With
+`api_bind_addr = "[::]:3903"` it is reachable on every interface; bind the
+admin API to `127.0.0.1:3903` if only local access is needed. Only the HTTP
+response of the page was checked in this setup.
 
 To run *Garage* as a service, see the [*Garage* systemd
 cookbook](https://garagehq.deuxfleurs.fr/documentation/cookbook/systemd/). Its
@@ -248,19 +254,19 @@ capacity of the data file systems (14 GiB for one 16 GiB test drive):
 $ garage status
 ==== HEALTHY NODES ====
 ID                Hostname  Address         Tags  Zone  Capacity          DataAvail  ResyncQueue  Version
-61ccebbd48f26aa8  node1     127.0.0.1:3901              NO ROLE ASSIGNED             0            v2.5.0
-$ garage layout assign -z dc1 -c 14G 61ccebbd48f26aa8
+b8fba3e2433adb16  node1     127.0.0.1:3901              NO ROLE ASSIGNED             0            v2.6.0
+$ garage layout assign -z dc1 -c 14G b8fba3e2433adb16ffa8ae49d91ae1aabb62e6be1cbfcc8522a9592a419a2c05
 $ garage layout apply --version 1
 ...
 dc1                 Tags  Partitions        Capacity  Usable capacity
-  61ccebbd48f26aa8  []    256 (256 new)     13.0 GiB  13.0 GiB (100.0%)
+  b8fba3e2433adb16  []    256 (256 new)     13.0 GiB  13.0 GiB (100.0%)
   TOTAL                   256 (256 unique)  13.0 GiB  13.0 GiB (100.0%)
 
 New cluster layout with updated role assignment has been applied in cluster.
 $ garage status
 ==== HEALTHY NODES ====
 ID                Hostname  Address         Tags  Zone  Capacity  DataAvail          ResyncQueue  Version
-61ccebbd48f26aa8  node1     127.0.0.1:3901  []    dc1   13.0 GiB  14.0 GiB (100.0%)  0            v2.5.0
+b8fba3e2433adb16  node1     127.0.0.1:3901  []    dc1   13.0 GiB  14.0 GiB (100.0%)  0            v2.6.0
 ```
 
 *DataAvail* is the free space of the zoned file system that holds `data_dir`.
@@ -271,16 +277,16 @@ ID                Hostname  Address         Tags  Zone  Capacity  DataAvail     
 $ garage bucket create mybucket
 $ garage key create mybucket-key
 ==== ACCESS KEY INFORMATION ====
-Key ID:              GK5402d27df2ed1e8a332eb8e9
+Key ID:              GK6a0f140e29b6b8c9ce5eef06
 Key name:            mybucket-key
-Secret key:          2b6394761327a666804ac724c4c4b216eea1131fd1296ead300d613cdbd432a2
+Secret key:          b26a3b5859cc39ed463d7f86055223058b5a7943af8ede751c552e6cd7fd1f40
 ...
 $ garage bucket allow --read --write --owner mybucket --key mybucket-key
 $ garage bucket info mybucket
 ...
 ==== KEYS FOR THIS BUCKET ====
 Permissions  Access key                                Local aliases
-RWO          GK5402d27df2ed1e8a332eb8e9  mybucket-key
+RWO          GK6a0f140e29b6b8c9ce5eef06  mybucket-key
 ```
 
 ### Step 6: Write and Read Data
@@ -289,23 +295,23 @@ Configure any S3 client with the key, the region `garage` and the endpoint
 `http://127.0.0.1:3900`. With *aws-cli*:
 
 ```plaintext
-$ export AWS_ACCESS_KEY_ID=GK5402d27df2ed1e8a332eb8e9
-$ export AWS_SECRET_ACCESS_KEY=2b6394761327a666804ac724c4c4b216eea1131fd1296ead300d613cdbd432a2
+$ export AWS_ACCESS_KEY_ID=GK6a0f140e29b6b8c9ce5eef06
+$ export AWS_SECRET_ACCESS_KEY=b26a3b5859cc39ed463d7f86055223058b5a7943af8ede751c552e6cd7fd1f40
 $ export AWS_DEFAULT_REGION=garage AWS_ENDPOINT_URL=http://127.0.0.1:3900
 $ dd if=/dev/urandom of=obj.bin bs=1M count=256
 $ aws s3 cp obj.bin s3://mybucket/obj.bin
 upload: ./obj.bin to s3://mybucket/obj.bin
 $ aws s3 ls s3://mybucket/
-2026-11-03 15:06:06  268435456 obj.bin
+2026-11-30 13:00:48  268435456 obj.bin
 $ aws s3 cp s3://mybucket/obj.bin obj.down
 download: s3://mybucket/obj.bin to ./obj.down
 $ sha256sum obj.bin obj.down
-15dfb7e8549e22428b2769411c2df74fb6798e86ee9e9e810dd17e3c4b809c17  obj.bin
-15dfb7e8549e22428b2769411c2df74fb6798e86ee9e9e810dd17e3c4b809c17  obj.down
+676abb11265aa05720d5bd90026fa1964b6390c150c67dc8aa436dbaf7f6c392  obj.bin
+676abb11265aa05720d5bd90026fa1964b6390c150c67dc8aa436dbaf7f6c392  obj.down
 ```
 
-The tests ran *aws-cli* from the *amazon/aws-cli* container image with host
-networking.
+The tests ran the *aws-cli* binary from the *amazon/aws-cli* container image
+on the *Garage* host.
 
 ### Step 7: Verify the Data Is on the Zoned Device
 
@@ -374,12 +380,12 @@ Restart *Garage* and update the node capacity in the layout to the sum of the
 drives:
 
 ```plaintext
-$ garage layout assign -c 52G 61ccebbd48f26aa8
+$ garage layout assign -c 52G b8fba3e2433adb16ffa8ae49d91ae1aabb62e6be1cbfcc8522a9592a419a2c05
 $ garage layout apply --version 2
 $ garage status
 ==== HEALTHY NODES ====
 ID                Hostname  Address         Tags  Zone  Capacity  DataAvail         ResyncQueue  Version
-61ccebbd48f26aa8  node1     127.0.0.1:3901  []    dc1   48.4 GiB  56.7 GiB (99.5%)  264          v2.5.0
+b8fba3e2433adb16  node1     127.0.0.1:3901  []    dc1   48.4 GiB  56.5 GiB (99.1%)  512          v2.6.0
 ```
 
 In the test, the fourth drive was the ZNS-style configuration (zoned device
@@ -452,18 +458,18 @@ The read-only procedure was not tested in this setup.
   immediately. *Garage* drops the block references and deletes a block file
   only after the block has had zero references for 10 minutes (the
   compiled-in `BLOCK_GC_DELAY`). In the tests, *df* reported the same usage
-  for about 10 minutes after the delete and then dropped (from 274 MiB to
-  18 MiB after deleting a 256 MiB object). Metadata tombstones are kept for
+  for about 10 minutes after the delete and then dropped (from 512 MiB to
+  1 MiB after deleting two 256 MiB objects). Metadata tombstones are kept for
   24 hours. *XFS* then resets zones that no longer contain valid data and
   garbage-collects partially used zones when free space runs low.
 
 - **Running full.** In a fill test on one 14 GiB drive, 50 objects of
   256 MiB filled the file system to 90%. After 24 of them were deleted, five
-  more uploads succeeded and the sixth failed with *ENOSPC* about one minute
+  more uploads succeeded and the sixth failed with *ENOSPC* about five minutes
   after the deletes, while the deleted blocks were still on disk (see
   [Troubleshooting](#uploads-fail-with-no-space-left-on-device)). About
   10 minutes after the deletes, *Garage* removed the block files, usage
-  dropped to 57% and 15 zones were empty. A further 18 objects of 256 MiB
+  dropped to 58% and 14 zones were empty. A further 18 objects of 256 MiB
   were then written, and all 49 remaining objects passed checksum
   verification. Plan for the reclaim delay: keep
   free space for at least 10 minutes of writes on each drive. For workloads
@@ -517,13 +523,14 @@ block GC delay has passed. Check the pending work with `garage stats` (the
 ### Scrub Reports Corrupt Blocks
 
 ```plaintext
-WARN garage_block::manager: Block a143e48a4c2fcc2b is corrupted. Renaming to .corrupted and resyncing.
-ERROR garage_block::repair: Found corrupt data block during scrub: d781bc56135b5055
+WARN garage_block::manager: Block e61c1c13759681ad is corrupted. Renaming to .corrupted and resyncing.
+ERROR garage_block::repair: Found corrupt data block during scrub: e61c1c13759681ad
 ```
 
 The block file's content does not match its hash. In a cluster, *Garage*
-fetches a valid copy from another node. With a single copy, the block
-appears in `garage block list-errors`. Use `garage block info <hash>` to find
+fetches a valid copy from another node. With a single copy, there is no
+other copy to fetch; in the test, `garage block list-errors` did not list
+the block 20 seconds after the scrub. Use `garage block info <hash>` to find
 the affected objects, then delete those objects or run
 `garage block purge --yes <hash>` to remove the references. Delete the
 `.corrupted` files manually. In the test, the corruption was injected by
