@@ -8,10 +8,10 @@ sidebar_label: Garage
 
 *Garage* is an S3-compatible object store developed by Deuxfleurs for
 geo-distributed clusters of small servers. Each node splits uploaded objects
-into blocks (1 MiB by default), compresses them with zstd and stores each block
-as a separate file in its data directory. A metadata database (LMDB by
-default, or SQLite) in a separate metadata directory holds buckets, keys, the
-object index and block reference counts.
+into blocks (1 MiB by default), compresses them with zstd when that makes them
+smaller and stores each block as a separate file in its data directory. A
+metadata database (LMDB by default, or SQLite) in a separate metadata
+directory holds buckets, keys, the object index and block reference counts.
 
 Put each data directory on a [zoned *XFS*](/docs/filesystems/xfs) file system,
 one per host-managed SMR disk or NVMe ZNS namespace. Block files are written
@@ -309,31 +309,34 @@ networking.
 
 ### Step 7: Verify the Data Is on the Zoned Device
 
-The 256 MiB object is stored as 256 block files of about 1 MiB, in
-subdirectories named after the first bytes of each block hash. Random data
-does not compress, so each `.zst` file is the 1 MiB block plus a zstd frame
-header:
+The 256 MiB object is stored as 256 block files of 1 MiB, in subdirectories
+named after the first bytes of each block hash. Random data does not
+compress, so *Garage* stores each block uncompressed, as `<hash>` without the
+`.zst` suffix (since v2.6.0, *Garage* keeps a compressed block only if it is
+smaller than the original):
 
 ```plaintext
 # cd /mnt/disk1/garage
+# find . -type f -path './??/??/*' -printf '%s\n' | sort | uniq -c
+    256 1048576
 # find . -name '*.zst' | wc -l
-256
-# find . -name '*.zst' | head -1
-./d7/81/d781bc56135b50551fd61fe9c30e0ffa3a90fe531543846924ff07c8d58e9fa5.zst
-# ls -l d7/81/
--rw-rw-r-- 1 garage garage 1048613 Nov  3 16:06 d781bc56135b50551fd61fe9c30e0ffa3a90fe531543846924ff07c8d58e9fa5.zst
+0
+# find . -type f -path './??/??/*' | head -1
+./e6/1c/e61c1c13759681ad9ed4fa1956795fe258931a2eafc69a802351d1fcab481933
+# ls -l e6/1c/
+-rw-r--r-- 1 garage garage 1048576 Nov 30 14:00 e61c1c13759681ad9ed4fa1956795fe258931a2eafc69a802351d1fcab481933
 ```
 
 The *XFS* realtime flag (`r`) shows that the block file is on the realtime
 (zoned) device. On zoned *XFS*, each realtime group (*RG*) maps to one zone:
 
 ```plaintext
-# xfs_io -c lsattr d7/81/d781bc56135b50551fd61fe9c30e0ffa3a90fe531543846924ff07c8d58e9fa5.zst
-r---------------X d7/81/d781bc56135b50551fd61fe9c30e0ffa3a90fe531543846924ff07c8d58e9fa5.zst
-# xfs_bmap -v d7/81/d781bc56135b50551fd61fe9c30e0ffa3a90fe531543846924ff07c8d58e9fa5.zst
-d7/81/d781bc56135b50551fd61fe9c30e0ffa3a90fe531543846924ff07c8d58e9fa5.zst:
+# xfs_io -c lsattr e6/1c/e61c1c13759681ad9ed4fa1956795fe258931a2eafc69a802351d1fcab481933
+r---------------X e6/1c/e61c1c13759681ad9ed4fa1956795fe258931a2eafc69a802351d1fcab481933
+# xfs_bmap -v e6/1c/e61c1c13759681ad9ed4fa1956795fe258931a2eafc69a802351d1fcab481933
+e6/1c/e61c1c13759681ad9ed4fa1956795fe258931a2eafc69a802351d1fcab481933:
  EXT: FILE-OFFSET      RT-BLOCK-RANGE   RG RG-OFFSET        TOTAL
-   0: [0..2055]:       2621448..2623503  1 (8..2063)         2056
+   0: [0..2047]:       2625544..2627591  1 (4104..6151)      2048
 ```
 
 The write pointers of the first sequential zones advanced. The first zone of
@@ -343,7 +346,7 @@ the realtime device is full, and the next one is open:
 # blkzone report /dev/sda | sed -n 5,9p
   start: 0x000200000, len 0x080000, cap 0x080000, wptr 0x000000 reset:0 non-seq:0, zcond: 1(em) [type: 2(SEQ_WRITE_REQUIRED)]
   start: 0x000280000, len 0x080000, cap 0x080000, wptr 0x080000 reset:0 non-seq:0, zcond:14(fu) [type: 2(SEQ_WRITE_REQUIRED)]
-  start: 0x000300000, len 0x080000, cap 0x080000, wptr 0x000808 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+  start: 0x000300000, len 0x080000, cap 0x080000, wptr 0x000008 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
   start: 0x000380000, len 0x080000, cap 0x080000, wptr 0x000000 reset:0 non-seq:0, zcond: 1(em) [type: 2(SEQ_WRITE_REQUIRED)]
   start: 0x000400000, len 0x080000, cap 0x080000, wptr 0x000000 reset:0 non-seq:0, zcond: 1(em) [type: 2(SEQ_WRITE_REQUIRED)]
 ```
@@ -382,31 +385,35 @@ ID                Hostname  Address         Tags  Zone  Capacity  DataAvail     
 In the test, the fourth drive was the ZNS-style configuration (zoned device
 without conventional zones plus a conventional metadata device). New blocks
 were distributed over all four drives in proportion to their capacities.
-Blocks written before the change stayed on */mnt/disk1*. After uploading four
-128 MiB objects, a rebalance moved them to their primary locations:
+Blocks written before the change (the 13 blocks of a 16 MiB object in this
+test) stayed on */mnt/disk1*. After uploading four 128 MiB objects, a
+rebalance moved them to their primary locations. The counts include the
+`garage-marker` file that *Garage* keeps in each data directory:
 
 ```plaintext
-# for i in 1 2 3 4; do echo disk$i $(find /mnt/disk$i/garage -name '*.zst' | wc -l); done
-disk1 391
-disk2 127
-disk3 132
-disk4 133
+# for i in 1 2 3 4; do echo disk$i $(find /mnt/disk$i/garage -type f | wc -l); done
+disk1 129
+disk2 138
+disk3 134
+disk4 128
 $ garage repair --yes rebalance
-61ccebbd48f26aa8  Repair launched
-# for i in 1 2 3 4; do echo disk$i $(find /mnt/disk$i/garage -name '*.zst' | wc -l); done
-disk1 180
-disk2 197
-disk3 201
-disk4 205
+b8fba3e2433adb16  Repair launched
+# for i in 1 2 3 4; do echo disk$i $(find /mnt/disk$i/garage -type f | wc -l); done
+disk1 119
+disk2 142
+disk3 137
+disk4 131
 ```
 
-All objects passed checksum comparison after the rebalance, and block files
-on every drive had the `r` flag:
+All objects passed checksum comparison after the rebalance, and every file
+in the data directories of all four drives had the `r` flag:
 
 ```plaintext
-# xfs_bmap -v /mnt/disk4/garage/12/a6/12a6c1a8832939595b7bd4fe043fa4dd1c9ec074506b7957e1650ad1624812f7.zst
- EXT: FILE-OFFSET      RT-BLOCK-RANGE   RG RG-OFFSET        TOTAL
-   0: [0..2055]:       2097152..2099207  4 (0..2055)         2056
+# for i in 1 2 3 4; do echo disk$i non-r: $(find /mnt/disk$i/garage -type f -exec xfs_io -c lsattr {} \; | grep -vc "^r"); done
+disk1 non-r: 0
+disk2 non-r: 0
+disk3 non-r: 0
+disk4 non-r: 0
 ```
 
 To retire a drive, mark its entry `read_only = true`, run
@@ -480,8 +487,9 @@ The read-only procedure was not tested in this setup.
   `garage repair --yes scrub start` and adjust the pause between blocks with
   `garage worker set scrub-tranquility`. In the test, a scrub of about
   270 blocks finished in 10 seconds. Corrupted blocks are renamed to
-  `<hash>.zst.corrupted` and fetched again from other nodes; with
-  `replication_factor = 1` there is no other copy. *Garage* does not delete
+  `<hash>.corrupted` (`<hash>.zst.corrupted` for compressed blocks) and
+  fetched again from other nodes; with `replication_factor = 1` there is no
+  other copy. *Garage* does not delete
   the `.corrupted` files. Set `disable_scrub = true` only if the data is
   checked by other means.
 
