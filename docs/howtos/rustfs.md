@@ -426,15 +426,17 @@ r---------------X /data/rustfs3/mybucket/obj.bin/2305df66-58fe-420d-9030-b685be4
 Format the replacement zoned drive with the original label, mount it at the
 same path and give the *RustFS* user ownership. In the test, the container
 was stopped, one drive was reformatted and the container was started again.
-*RustFS* detected the empty drive and rebuilt its shards:
+*RustFS* detected the empty drive and rebuilt its shards. The first heal
+attempts right after startup can fail with a write-quorum error while the
+replacement is being attached; the heal is retried automatically:
 
 ```plaintext
-{"level":"INFO","message":"renew_disk attached unformatted replacement and will trigger heal_disk, Endpoint { ... path: \"/data/rustfs1\", ... }",...}
+{"level":"WARN","message":"renew_disk: connect_endpoint err UnformattedDisk",...}
 {"level":"INFO","message":"Heal task completed","event":"heal_task_state",...,"heal_type":"erasure_set","state":"completed",...}
 ```
 
-After healing, the rebuilt drive held the *part.N* files of all objects with
-the *r* flag, and all objects passed checksum verification.
+After healing, the rebuilt drive held the *part.N* files of all objects (24 in
+the test) with the *r* flag, and all objects passed checksum verification.
 
 ## RustFS I/O on Zoned XFS
 
@@ -449,13 +451,17 @@ checked the source code of the same release:
 - **Buffered writes by default.** *part.N* files are created with
   `O_WRONLY|O_CREAT|O_TRUNC` (no *O_DIRECT*) in *.rustfs.sys/tmp/*, then
   flushed with *fdatasync()*/*fsync()* (durability mode *strict*, the
-  default) and renamed into the bucket.
+  default) and renamed into the bucket. Multipart parts are first published
+  in *.rustfs.sys/multipart/*; all of these directories are on the data
+  drive.
 - **Optional direct I/O.** Setting `RUSTFS_OBJECT_DIRECT_IO_WRITE_ENABLE=true`
   makes *RustFS* create *part.N* files with *O_DIRECT*. In the four-drive test,
-  shard files were written with *O_DIRECT* to the zoned devices, carried the
-  *r* flag and passed checksum verification. The test also set
-  `RUSTFS_OBJECT_DIRECT_IO_READ_ENABLE=true`, but no *O_DIRECT* reads were
-  observed for the test objects. Both settings are off by default.
+  all 32 shard files of a 64 MiB upload were opened with *O_DIRECT* on the
+  zoned devices, carried the *r* flag and passed checksum verification. The
+  test also set `RUSTFS_OBJECT_DIRECT_IO_READ_ENABLE=true`, but no *O_DIRECT*
+  reads were observed for the test objects; direct reads apply only to shards
+  above `RUSTFS_OBJECT_DIRECT_IO_READ_THRESHOLD` (default 4 MB). Both
+  settings are off by default.
 - **No reflink or quotas.** *RustFS* does not depend on reflink copies or
   *XFS* quotas.
 
@@ -479,22 +485,30 @@ checked the source code of the same release:
   *max_open_zones* mount option can improve throughput. See
   [XFS tuning](/docs/filesystems/xfs#tuning).
 
-- **Space reclaim after deletes.** *RustFS* removes some deleted object
-  files immediately and moves others to `<drive>/.rustfs.sys/tmp/.trash/`. A
-  background task empties *.trash* every five minutes. In the single-drive
-  test, deleting two 256 MiB objects freed 512 MiB immediately; the remaining
-  256 MiB in *.trash* was freed at the next cleanup run. *XFS* resets zones
+- **Space reclaim after deletes.** *RustFS* moves the files of deleted
+  objects to `<drive>/.rustfs.sys/tmp/.trash/`, and a background task empties
+  *.trash* periodically. In the single-drive test, deleting two 256 MiB
+  objects moved all 513 MiB to *.trash*; *df* still reported 513 MiB used
+  until the cleanup run about four minutes later freed it. *XFS* resets zones
   that no longer hold valid data; partially valid zones are reclaimed by
   garbage collection when free space runs low.
 
 - **Running full.** In the four-drive test, *RustFS* accepted uploads until
   the drives were 100% full; it did not stop at a free-space threshold. The
-  upload that hit the full drives failed with HTTP 500. After half of the
-  objects were deleted, the freed space was written again until the drives
-  were full, which required *XFS* garbage collection of partially valid
-  zones. All 107 remaining 256 MiB objects passed checksum verification.
-  Leave free space on each drive for workloads with frequent deletes. To
-  start garbage collection earlier, raise *zonegc_low_space*:
+  upload that hit the full drives (the 112th 256 MiB object) failed with
+  HTTP 503. After half of the objects were deleted and *.trash* was emptied,
+  usage dropped to 51%, and the freed space was written again until the
+  drives were full (55 more objects), which required *XFS* garbage
+  collection of partially valid zones. In one of three runs on Linux 6.17,
+  zoned *XFS* shut down one drive during that garbage collection
+  (`Metadata I/O Error (0x1) detected at xfs_zone_gc_iter_next`); *RustFS*
+  kept serving from the remaining three drives, and all 67 remaining objects
+  passed checksum verification. The shutdown occurs on the error path that
+  Linux 7.1 changed with commit `bc95fa240a1b` ("xfs: handle racing
+  deletions in xfs_zone_gc_iter_irec"), but the tests did not confirm that
+  this commit prevents it. For workloads with frequent deletes, use a recent
+  kernel and leave free space on each drive. To start garbage collection
+  earlier, raise *zonegc_low_space*:
 
   ```plaintext
   # echo 5 > /sys/fs/xfs/sda/zoned/zonegc_low_space
@@ -506,17 +520,18 @@ checked the source code of the same release:
 
 ## Troubleshooting
 
-- **Uploads fail with HTTP 500 when drives are full.** The client reports
-  `AWS_ERROR_S3_INTERNAL_ERROR: Response code indicates internal server
-  error`. The *RustFS* log shows:
+- **Uploads fail with HTTP 503 when drives are full.** The client reports
+  `An error occurred (ServiceUnavailable) when calling the UploadPart
+  operation ... The service is unavailable. Please retry.` (*RustFS* 1.0.4
+  returned HTTP 500 instead). The *RustFS* log shows:
 
   ```plaintext
-  "message":"failed to shutdown erasure writers after write error: Custom { kind: StorageFull, ...
+  "message":"failed to shutdown erasure writers after write error: Custom { kind: Other, error: DiskFull }
   "message":"Erasure encode write quorum unavailable: erasure write quorum (required=3, achieved=0, failed=4, total=4, ...
   ```
 
-  The drives are out of space. Delete objects; space held in *.trash* is
-  freed within five minutes.
+  The drives are out of space. Retrying does not help. Delete objects; space
+  held in *.trash* is freed at the next cleanup run, within a few minutes.
 
 - **"std fd cache disabled: RLIMIT_NOFILE soft limit too low for 512
   fds/disk; using open-per-read".** The process file descriptor limit is
