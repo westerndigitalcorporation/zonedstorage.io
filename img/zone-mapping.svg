@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="684" viewBox="0 0 800 684" role="img" aria-labelledby="title">
+  <title id="title">Zone mapping: the logical block address space of a zoned device is divided into zones. Writes advance a zone's write pointer, and a zone reset rewinds it to the start of the zone.</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#263854"/>
+    </pattern>
+    <marker id="head-blue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#7397e9"/>
+    </marker>
+    <marker id="head-teal" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#a0f2e8"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+    .band { fill: rgba(160, 188, 255, 0.05); stroke: rgba(160, 188, 255, 0.14); }
+    .band-zones { fill: rgba(95, 179, 165, 0.08); stroke: rgba(131, 217, 207, 0.32); }
+    .title { fill: #e6edfc; font-size: 17px; font-weight: 700; }
+    .title-zones { fill: #83d9cf; font-size: 17px; font-weight: 700; }
+    .layer { fill: #b2c0d8; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+    .label { font-size: 15px; font-weight: 600; }
+    .note { fill: #c3d3ef; font-size: 15px; font-weight: 500; }
+    .brace { fill: none; stroke: #8ea4c8; stroke-width: 2; stroke-linejoin: round; }
+    .lba { fill: #17233a; stroke: #4b5f80; }
+    .zone { fill: #1c3150; stroke: #5f84cf; }
+    .written { fill: #5678cc; }
+    .zoom { stroke: #8ea4c8; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .pointer { stroke: #a0f2e8; }
+    .op { stroke: #7397e9; stroke-width: 6; stroke-linecap: butt; marker-end: url(#head-blue); }
+  </style>
+
+  <rect x="1" y="1" width="798" height="682" rx="16" fill="#111c30" stroke="#344567" stroke-width="2"/>
+  <rect x="1" y="1" width="798" height="682" rx="16" fill="url(#dots)"/>
+
+  <!-- Logical address space -->
+  <rect class="band" x="14" y="14" width="772" height="130" rx="10"/>
+  <text class="title" x="440" y="38">Logical address space</text>
+  <path class="brace" d="M110 84 Q110 70 125 70 L425 70 Q440 70 440 56 Q440 70 455 70 L755 70 Q770 70 770 84"/>
+  <text class="layer" x="62" y="112">LBA</text>
+  <rect class="lba" x="110" y="96" width="50" height="32"/>
+  <rect class="lba" x="160" y="96" width="50" height="32"/>
+  <rect class="lba" x="210" y="96" width="50" height="32"/>
+  <rect class="lba" x="260" y="96" width="430" height="32"/>
+  <rect class="lba" x="690" y="96" width="80" height="32"/>
+  <text class="label" x="135" y="112" fill="#c3d3ef">0</text>
+  <text class="label" x="185" y="112" fill="#c3d3ef">1</text>
+  <text class="label" x="235" y="112" fill="#c3d3ef">2</text>
+  <text class="label" x="475" y="112" fill="#c3d3ef">…</text>
+  <text class="label" x="730" y="112" fill="#c3d3ef">X-1</text>
+
+  <!-- Mapping arrow -->
+  <path d="M425 152 H455 V172 H480 L440 198 L400 172 H425 Z" fill="#5678cc" stroke="#8daeea" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- Zone mapping -->
+  <rect class="band-zones" x="14" y="206" width="772" height="162" rx="10"/>
+  <text class="title-zones" x="440" y="230">Zone mapping</text>
+  <path class="brace" d="M110 276 Q110 262 125 262 L425 262 Q440 262 440 248 Q440 262 455 262 L755 262 Q770 262 770 276"/>
+  <text class="layer" x="62" y="304">LBA</text>
+  <text class="layer" x="62" y="336">Zone</text>
+  <rect class="lba" x="110" y="288" width="50" height="32"/>
+  <rect class="lba" x="160" y="288" width="50" height="32"/>
+  <rect class="lba" x="210" y="288" width="50" height="32"/>
+  <rect class="lba" x="260" y="288" width="430" height="32"/>
+  <rect class="lba" x="690" y="288" width="80" height="32"/>
+  <text class="label" x="135" y="304" fill="#c3d3ef">0</text>
+  <text class="label" x="185" y="304" fill="#c3d3ef">1</text>
+  <text class="label" x="235" y="304" fill="#c3d3ef">2</text>
+  <text class="label" x="475" y="304" fill="#c3d3ef">…</text>
+  <text class="label" x="730" y="304" fill="#c3d3ef">X-1</text>
+
+  <rect class="zone" x="110" y="320" width="170" height="32"/>
+  <rect class="zone" x="280" y="320" width="160" height="32"/>
+  <rect class="written" x="280.5" y="320.5" width="64.5" height="31"/>
+  <line class="pointer" x1="345" y1="320" x2="345" y2="352" stroke-width="2"/>
+  <rect class="zone" x="440" y="320" width="200" height="32"/>
+  <rect class="zone" x="640" y="320" width="130" height="32"/>
+  <text class="label" x="195" y="336" fill="#e6edfc">Zone 0</text>
+  <text class="label" x="392" y="336" fill="#e6edfc">Zone 1</text>
+  <text class="label" x="540" y="336" fill="#e6edfc">…</text>
+  <text class="label" x="705" y="336" fill="#e6edfc">Zone Y</text>
+
+  <!-- Zone 1 detail -->
+  <line class="zoom" x1="280" y1="352" x2="230" y2="430"/>
+  <line class="zoom" x1="440" y1="352" x2="650" y2="430"/>
+  <rect class="zone" x="230" y="430" width="420" height="64" rx="4"/>
+  <rect class="written" x="231" y="431" width="169" height="62" rx="3"/>
+  <line class="pointer" x1="400" y1="430" x2="400" y2="494" stroke-width="3"/>
+  <line class="zoom" x1="230" y1="494" x2="230" y2="628"/>
+
+  <!-- Write pointer -->
+  <line class="pointer" x1="400" y1="548" x2="400" y2="506" stroke-width="3" marker-end="url(#head-teal)"/>
+  <text class="label" x="400" y="562" fill="#a0f2e8">Write pointer</text>
+  <text class="label" x="400" y="581" fill="#a0f2e8">position</text>
+
+  <!-- Write operation -->
+  <line class="op" x1="420" y1="522" x2="528" y2="522"/>
+  <text class="note" x="556" y="514" style="text-anchor: start">Write operations advance</text>
+  <text class="note" x="556" y="533" style="text-anchor: start">the write pointer</text>
+
+  <!-- Zone reset -->
+  <line class="op" x1="380" y1="614" x2="246" y2="614"/>
+  <text class="note" x="310" y="644">A zone reset rewinds</text>
+  <text class="note" x="310" y="663">the write pointer</text>
+</svg>
