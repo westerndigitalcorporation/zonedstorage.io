@@ -181,39 +181,6 @@ divided into 524 conventional zones. The sector space starting at 0x010600000
 and ending at the last sector of the disk is divided into 55356 sequential
 write required zones.
 
-The [*zbc_report_zones*](/docs/tools/libzbc#zone-information) of
-[*libzbc*](/docs/tools/libzbc) provides more detailed information in a more
-readable format.
-
-```plaintext
-# zbc_report_zones /dev/sdb
-Device /dev/sdb:
-    Vendor ID: ATA HGST HSH721415AL T220
-    Zoned block device interface, Host-managed zone model
-    29297213440 512-bytes sectors
-    3662151680 logical blocks of 4096 B
-    3662151680 physical blocks of 4096 B
-    15000.173 GB capacity
-    Read commands are unrestricted
-    Maximum number of open sequential write required zones: 128
-    55880 zones from 0, reporting option 0x00
-55880 / 55880 zones:
-Zone 00000: type 0x1 (Conventional), cond 0x0 (Not-write-pointer), sector 0, 524288 sectors
-Zone 00001: type 0x1 (Conventional), cond 0x0 (Not-write-pointer), sector 524288, 524288 sectors
-Zone 00002: type 0x1 (Conventional), cond 0x0 (Not-write-pointer), sector 1048576, 524288 sectors
-...
-Zone 00521: type 0x1 (Conventional), cond 0x0 (Not-write-pointer), sector 273154048, 524288 sectors
-Zone 00522: type 0x1 (Conventional), cond 0x0 (Not-write-pointer), sector 273678336, 524288 sectors
-Zone 00523: type 0x1 (Conventional), cond 0x0 (Not-write-pointer), sector 274202624, 524288 sectors
-Zone 00524: type 0x2 (Sequential-write-required), cond 0x4 (Closed), reset recommended 0, non_seq 0, sector 274726912, 524288 sectors, wp 274726920
-Zone 00525: type 0x2 (Sequential-write-required), cond 0x1 (Empty), reset recommended 0, non_seq 0, sector 275251200, 524288 sectors, wp 275251200
-Zone 00526: type 0x2 (Sequential-write-required), cond 0x1 (Empty), reset recommended 0, non_seq 0, sector 275775488, 524288 sectors, wp 275775488
-...
-Zone 55877: type 0x2 (Sequential-write-required), cond 0x1 (Empty), reset recommended 0, non_seq 0, sector 29295640576, 524288 sectors, wp 29295640576
-Zone 55878: type 0x2 (Sequential-write-required), cond 0x1 (Empty), reset recommended 0, non_seq 0, sector 29296164864, 524288 sectors, wp 29296164864
-Zone 55879: type 0x2 (Sequential-write-required), cond 0x1 (Empty), reset recommended 0, non_seq 0, sector 29296689152, 524288 sectors, wp 29296689152
-```
-
 ## Using a SAS Host Bus Adapter
 
 AHCI adapters can only accommodate Serial ATA disks and generally only provide a
