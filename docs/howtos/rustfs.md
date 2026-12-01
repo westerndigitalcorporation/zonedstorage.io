@@ -22,10 +22,10 @@ storage support.
 :::info System Requirements
 - Linux kernel: 6.15+ with CONFIG_XFS_FS and CONFIG_XFS_RT enabled
 - xfsprogs: 6.15+
-- *RustFS* 1.0.4 (tested with the official *rustfs-linux-x86_64-musl* binary
-  and the *rustfs/rustfs* container image, both version 1.0.4)
-- Tested on Linux 6.17.7 with xfsprogs 6.19, *aws-cli* 2.39.3 and the
-  *RustFS* *rc* client 0.1.37
+- *RustFS* 1.0.7 (tested with the official *rustfs-linux-x86_64-musl* binary
+  and the *rustfs/rustfs* container image, both version 1.0.7)
+- Tested on Linux 6.17 with xfsprogs 6.19, *aws-cli* 2.39.3 and the
+  *RustFS* *rc* client 0.1.38
 :::
 
 ## How It Fits Together
@@ -137,8 +137,8 @@ Download the official binary:
 $ wget https://dl.rustfs.com/artifacts/rustfs/release/rustfs-linux-x86_64-musl-latest.zip
 $ unzip rustfs-linux-x86_64-musl-latest.zip
 $ ./rustfs --version
-rustfs 1.0.4
-build time   : 2026-10-25 13:46:05 +00:00
+rustfs 1.0.7
+build time   : 2026-11-26 03:54:01 +00:00
 build profile: release
 build os     : linux-x86_64
 build target : x86_64-unknown-linux-musl
@@ -196,7 +196,7 @@ standard output. The JSON log lines are trimmed here:
     RUSTFS_ADDRESS=:9000 RUSTFS_CONSOLE_ENABLE=true RUSTFS_CONSOLE_ADDRESS=:9001 \
     RUSTFS_OBS_LOGGER_LEVEL=info rustfs server /data/rustfs0
 ...
-{"level":"INFO","message":"Starting RustFS server",...,"server_address":"[::]:9000",...,"version":"refs/tags/1.0.4",...}
+{"level":"INFO","message":"Starting RustFS server",...,"server_address":"[::]:9000",...,"version":"refs/tags/1.0.7",...}
 {"level":"INFO","message":"Formatting storage pool",...,"pool_id":1,"set_count":1,"drives_per_set":1,...}
 {"level":"INFO","message":"Startup endpoints ready",...,"localhost_endpoint":"http://127.0.0.1:9000",...}
 {"level":"INFO","message":"Storage durability mode resolved",...,"mode":"strict",...}
@@ -222,8 +222,8 @@ upload: ./obj.bin to s3://mybucket/obj.bin
 $ aws --endpoint-url http://127.0.0.1:9000 s3 cp small.bin s3://mybucket/
 upload: ./small.bin to s3://mybucket/small.bin
 $ aws --endpoint-url http://127.0.0.1:9000 s3 ls s3://mybucket
-2026-11-03 15:06:09  268435456 obj.bin
-2026-11-03 15:06:10      65536 small.bin
+2026-11-30 22:16:04  268435456 obj.bin
+2026-11-30 22:16:14      65536 small.bin
 ```
 
 Download the object and compare SHA-256 checksums:
@@ -232,8 +232,8 @@ Download the object and compare SHA-256 checksums:
 $ aws --endpoint-url http://127.0.0.1:9000 s3 cp s3://mybucket/obj.bin obj.down
 download: s3://mybucket/obj.bin to ./obj.down
 $ sha256sum obj.bin obj.down
-c0255823bdb3cb8fccfb9910919ae60b6db7a0b5d759a4d728ee5bcbfb13edaa  obj.bin
-c0255823bdb3cb8fccfb9910919ae60b6db7a0b5d759a4d728ee5bcbfb13edaa  obj.down
+f90ac643d985083dc0275e11d126336e20c2f08d714e9fac18bb311740144022  obj.bin
+f90ac643d985083dc0275e11d126336e20c2f08d714e9fac18bb311740144022  obj.down
 ```
 
 ### Step 6: Verify the Data Is on the Zoned Device
@@ -247,13 +247,13 @@ in *xl.meta*:
 # cd /data/rustfs0
 # ls -l mybucket/obj.bin mybucket/obj.bin/*/
 mybucket/obj.bin:
-total 8
-drwxr-xr-x 2 root root   4096 Nov  3 16:06 c73c1b87-674c-4310-9ebd-c0ff925350b3
--rw-r--r-- 1 root root   2869 Nov  3 16:06 xl.meta
+total 12
+drwxr-xr-x 2 root root 4096 Nov 30 23:16 a12934a5-f7f3-4cd1-8f84-9d31c7a8aba6
+-rw-r--r-- 1 root root 5518 Nov 30 23:16 xl.meta
 
-mybucket/obj.bin/c73c1b87-674c-4310-9ebd-c0ff925350b3/:
-total 262404
--rw-r--r-- 1 root root 8388864 Nov  3 16:06 part.1
+mybucket/obj.bin/a12934a5-f7f3-4cd1-8f84-9d31c7a8aba6/:
+total 262400
+-rw-r--r-- 2 root root 8388864 Nov 30 23:16 part.1
 ...
 ```
 
@@ -266,8 +266,8 @@ inherit:
     mybucket/obj.bin/*/part.1.meta mybucket/small.bin/xl.meta
 -------t--------- .
 r---------------X mybucket/obj.bin/xl.meta
-r---------------X mybucket/obj.bin/c73c1b87-674c-4310-9ebd-c0ff925350b3/part.1
-r---------------X mybucket/obj.bin/c73c1b87-674c-4310-9ebd-c0ff925350b3/part.1.meta
+r---------------X mybucket/obj.bin/a12934a5-f7f3-4cd1-8f84-9d31c7a8aba6/part.1
+r---------------X mybucket/obj.bin/a12934a5-f7f3-4cd1-8f84-9d31c7a8aba6/part.1.meta
 r---------------X mybucket/small.bin/xl.meta
 ```
 
@@ -276,12 +276,12 @@ shows the extent locations in *RT-BLOCK-RANGE*, in 512-byte units:
 
 ```plaintext
 # xfs_bmap -v mybucket/obj.bin/*/part.1 mybucket/small.bin/xl.meta
-mybucket/obj.bin/c73c1b87-674c-4310-9ebd-c0ff925350b3/part.1:
+mybucket/obj.bin/a12934a5-f7f3-4cd1-8f84-9d31c7a8aba6/part.1:
  EXT: FILE-OFFSET      RT-BLOCK-RANGE   RG RG-OFFSET        TOTAL
    0: [0..16391]:      8912912..8929303 13 (16..16407)      16392
 mybucket/small.bin/xl.meta:
  EXT: FILE-OFFSET      RT-BLOCK-RANGE   RG RG-OFFSET        TOTAL
-   0: [0..135]:        6815776..6815911  9 (32..167)          136
+   0: [0..135]:        2654272..2654407  1 (32832..32967)     136
 ```
 
 The write pointers advanced in the sequential zones used by *XFS*:
@@ -289,11 +289,11 @@ The write pointers advanced in the sequential zones used by *XFS*:
 ```plaintext
 # blkzone report /dev/sda | sed -n 5,10p
   start: 0x000200000, len 0x080000, cap 0x080000, wptr 0x000000 reset:0 non-seq:0, zcond: 1(em) [type: 2(SEQ_WRITE_REQUIRED)]
-  start: 0x000280000, len 0x080000, cap 0x080000, wptr 0x020098 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
-  start: 0x000300000, len 0x080000, cap 0x080000, wptr 0x01c098 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
-  start: 0x000380000, len 0x080000, cap 0x080000, wptr 0x010080 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
-  start: 0x000400000, len 0x080000, cap 0x080000, wptr 0x014080 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
-  start: 0x000480000, len 0x080000, cap 0x080000, wptr 0x01c0b0 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+  start: 0x000280000, len 0x080000, cap 0x080000, wptr 0x0080c8 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+  start: 0x000300000, len 0x080000, cap 0x080000, wptr 0x010058 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+  start: 0x000380000, len 0x080000, cap 0x080000, wptr 0x00c048 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+  start: 0x000400000, len 0x080000, cap 0x080000, wptr 0x004038 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
+  start: 0x000480000, len 0x080000, cap 0x080000, wptr 0x00c048 reset:0 non-seq:0, zcond: 2(oi) [type: 2(SEQ_WRITE_REQUIRED)]
 ```
 
 ## Multi-Drive Deployment with Erasure Coding
@@ -365,7 +365,7 @@ The log file shows a single erasure set with four drives, each on its own
 device:
 
 ```plaintext
-{"level":"INFO","message":"Collected local endpoint disk-topology diagnostics ...","diagnostics":"path='/data/rustfs0', canonical='/data/rustfs0', st_dev='8:0', device_ids=[sda]; ...
+{"level":"INFO","message":"Collected local endpoint disk-topology diagnostics ...","diagnostics":"path='/data/rustfs0', canonical='/data/rustfs0', st_dev='259:0', device_ids=[zloop1]; ...
 {"level":"INFO","message":"Formatting storage pool",...,"pool_id":1,"set_count":1,"drives_per_set":4,...}
 ```
 
@@ -379,8 +379,8 @@ upload: ./obj.bin to s3://mybucket/obj.bin
 $ aws --endpoint-url http://127.0.0.1:9000 s3 cp s3://mybucket/obj.bin obj.down
 download: s3://mybucket/obj.bin to ./obj.down
 $ sha256sum obj.bin obj.down
-c0255823bdb3cb8fccfb9910919ae60b6db7a0b5d759a4d728ee5bcbfb13edaa  obj.bin
-c0255823bdb3cb8fccfb9910919ae60b6db7a0b5d759a4d728ee5bcbfb13edaa  obj.down
+bcca8961e3ea276946f12744c655bc3bae7a468513e5c6d1cc0068f5c504b029  obj.bin
+bcca8961e3ea276946f12744c655bc3bae7a468513e5c6d1cc0068f5c504b029  obj.down
 ```
 
 The *RustFS* [*rc* client](https://docs.rustfs.com/en/operations/rc) reports
@@ -392,12 +392,12 @@ $ rc alias set zoned http://127.0.0.1:9000 myrustfsadmin rustfs-secret-key-chang
 $ rc admin info cluster zoned
 Cluster Information  (online)
 ...
-  RustFS Version: 2026-10-25T18:21:25+08:00@1.0.4
+  RustFS Version: 2026-11-26T10:01:56+08:00@1.0.7
   Servers:       1
   Disks:         4 (4 online)
-  Storage:       513.45 MiB / 56.00 GiB (0%)
+  Storage:       513.38 MiB / 56.00 GiB (0%)
   Buckets:       1
-  Objects:       2
+  Objects:       1
 
   Backend:       Erasure
   EC Parity:     2
@@ -411,17 +411,14 @@ devices:
 
 ```plaintext
 # for d in /data/rustfs{0..3}; do xfs_io -c lsattr $d/mybucket/obj.bin/*/part.1; done
-r---------------X /data/rustfs0/mybucket/obj.bin/a1402594-557f-4099-bad8-12af00bed59a/part.1
-r---------------X /data/rustfs1/mybucket/obj.bin/a1402594-557f-4099-bad8-12af00bed59a/part.1
-r---------------X /data/rustfs2/mybucket/obj.bin/a1402594-557f-4099-bad8-12af00bed59a/part.1
-r---------------X /data/rustfs3/mybucket/obj.bin/a1402594-557f-4099-bad8-12af00bed59a/part.1
+r---------------X /data/rustfs0/mybucket/obj.bin/2305df66-58fe-420d-9030-b685be48fa7a/part.1
+r---------------X /data/rustfs1/mybucket/obj.bin/2305df66-58fe-420d-9030-b685be48fa7a/part.1
+r---------------X /data/rustfs2/mybucket/obj.bin/2305df66-58fe-420d-9030-b685be48fa7a/part.1
+r---------------X /data/rustfs3/mybucket/obj.bin/2305df66-58fe-420d-9030-b685be48fa7a/part.1
 # xfs_bmap -v /data/rustfs2/mybucket/obj.bin/*/part.1
-/data/rustfs2/mybucket/obj.bin/a1402594-557f-4099-bad8-12af00bed59a/part.1:
+/data/rustfs2/mybucket/obj.bin/2305df66-58fe-420d-9030-b685be48fa7a/part.1:
  EXT: FILE-OFFSET      RT-BLOCK-RANGE   RG RG-OFFSET        TOTAL
-   0: [0..2047]:       5242912..5244959  6 (32..2079)        2048
-   1: [2048..4095]:    5249056..5251103  6 (6176..8223)      2048
-   2: [4096..8191]:    5244960..5249055  6 (2080..6175)      4096
-   3: [8192..8199]:    5251104..5251111  6 (8224..8231)         8
+   0: [0..8199]:       9437200..9445399 14 (16..8215)        8200
 ```
 
 ### Replacing a Drive
@@ -441,10 +438,10 @@ the *r* flag, and all objects passed checksum verification.
 
 ## RustFS I/O on Zoned XFS
 
-The tests traced the *RustFS* 1.0.4 server with *strace* during uploads and
+The tests traced the *RustFS* 1.0.7 server with *strace* during uploads and
 checked the source code of the same release:
 
-- **No preallocation.** No *fallocate()* calls occurred, and the 1.0.4 source
+- **No preallocation.** No *fallocate()* calls occurred, and the 1.0.7 source
   does not call *fallocate()*. The
   [zoned XFS limitation](/docs/filesystems/xfs#limitations) on persistent
   preallocation therefore does not affect *RustFS*, even though the *RustFS*
