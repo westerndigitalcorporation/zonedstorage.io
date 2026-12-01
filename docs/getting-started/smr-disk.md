@@ -184,50 +184,47 @@ write required zones.
 ## Using a SAS Host Bus Adapter
 
 AHCI adapters can only accommodate Serial ATA disks and generally only provide a
-limited number of ports. SAS Host Bus Adapters (HBA) are widely used in
-enterprise applications to overcome AHCI limitations. The SAS transport layer
-used by SAS HBAs can equally accommodate both Serial ATA and SCSI disks.
+limited number of ports. For enterprise systems using larger number of disks in
+a JBOD enclosure, SAS Host Bus Adapters (HBA) are widely used to overcome AHCI
+adapters limitations. The SAS transport used by SAS HBAs can equally
+accommodate both Serial ATA and SCSI host managed SMR disks.
 
-### HBA Compatibility
+### SAS HBA Compatibility
 
-While most AHCI adapters for Serial ATA disks generally do not cause any
-problem with host managed ZAC disks identification, SAS HBAs on the other
-hand may suffer from a lack of support depending on the HBA model being used.
-
-The compatibility of a SAS HBA with host managed disks mainly depends on
+The compatibility of a SAS HBA with host managed SMR disks mainly depends on
 the following factors.
 
 1. The HBA must have the ability to recognize the host managed device type
-   *0x14* of host managed SAS disks (ZBC/SCSI).
+   *0x14* of host managed SAS SMR disks (as defined in the ZBC standard).
 
 2. The HBA must have the ability to recognize the host managed device signature 
-   *0xabcd* of SATA host managed ZAC disks and translate this signature into
+   *0xabcd* of SATA host managed ZAC SMR disks and translate this signature into
    the ZBC defined SCSI device type *0x14*.
 
-3. Generalizing the previous point, the HBA must implement a SCSI-to-ATA
-   translation (SAT) layer supporting the conversion of host issued ZBC zone
-   commands into ZAC zone commands that can be executed by a SATA ZAC disk
-   connected to the HBA.
+3. Generalizing the previous point, HBA that internally implement a SCSI-to-ATA
+   translation (SAT) layer iin their firmware must have the ability to translate
+   host-issued ZBC zone management commands into ZAC zone management commands
+   that can be executed by a SATA ZAC SMR disk connected to the HBA.
 
 Any HBA failing the first requirement will not expose a ZBC host managed disk to
-the host. Similarly, an HBA failing to comply with the second and third
-requirement will fail to expose to the host a host managed ZAC disk as a ZBC
-host managed disk.
+the host. Similarly, an HBA that does not implement a ZBC/ZAC compliant SAT
+will result in the host not being able to correctly expose to the user the host
+managed ZAC disks connected through the HBA.
 
 In the case of a host aware disk model, the device type and device signature
 handling will not cause any problem (recall that host aware disks use the
 regular disk device type and signature *0x00*). Host aware disks will thus always
-be useable as regular disks with any HBA. The execution of ZBC zone commands
-with a SAS host aware disk may also work most of the time. However, similarly
-to host managed disk, the absence of a ZBC/ZAC compatible SAT layer will prevent
-the use of a Serial ATA host aware disk as a ZBC host aware disk. The ZBC zone
-commands sent to the SATA disk will not be translated and result in command
-failures.
+be useable as regular disks with any HBA.
+However, similarly to host managed disk, the absence of a ZBC/ZAC compatible SAT
+layer implementation in the HBA firmware will prevent the use of Serial ATA
+host aware disks as ZBC host aware disks.
 
-The compatibility of an HBA model with the ZBC and ZAC standards should be
-checked with the HBA vendor. Under some conditions, an HBA compatibility can
-also be checked using the [*libzbc* conformance test
-suite](/docs/tests/zbc-tests).
+:::caution
+* Check with your HBA vendor the compatibility of an HBA model with the ZBC and
+  ZAC standards.
+* An HBA compatibility can be checked using the [*libzbc* conformance test
+  suite](/docs/tests/zbc-tests).
+:::
 
 ### Verifying The Disk
 
