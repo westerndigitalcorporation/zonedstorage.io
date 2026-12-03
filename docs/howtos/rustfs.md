@@ -518,38 +518,6 @@ checked the source code of the same release:
   `RUSTFS_OBJECT_DIRECT_IO_WRITE_ENABLE`, test it with your workload first;
   the tests here used a single server with emulated drives.
 
-## Troubleshooting
-
-- **Uploads fail with HTTP 503 when drives are full.** The client reports
-  `An error occurred (ServiceUnavailable) when calling the UploadPart
-  operation ... The service is unavailable. Please retry.` (*RustFS* 1.0.4
-  returned HTTP 500 instead). The *RustFS* log shows:
-
-  ```plaintext
-  "message":"failed to shutdown erasure writers after write error: Custom { kind: Other, error: DiskFull }
-  "message":"Erasure encode write quorum unavailable: erasure write quorum (required=3, achieved=0, failed=4, total=4, ...
-  ```
-
-  The drives are out of space. Retrying does not help. Delete objects; space
-  held in *.trash* is freed at the next cleanup run, within a few minutes.
-
-- **"std fd cache disabled: RLIMIT_NOFILE soft limit too low for 512
-  fds/disk; using open-per-read".** The process file descriptor limit is
-  low. The systemd unit from the *RustFS* documentation sets
-  `LimitNOFILE=1048576`. The foreground test ran with the default limit and
-  logged this warning, without other effects in the test.
-
-- **Permission denied with the container image.** The container runs as user
-  ID 10001. Run `chown 10001:10001` on each mount point and on the log
-  directory.
-
-- **Files not on the zoned device.** If `xfs_io -c lsattr` does not show the
-  *r* flag on *part.N* or *xl.meta* files, check that *mkfs.xfs* reported
-  *zoned=1*, that *RUSTFS_VOLUMES* points to the zoned mount, and that the
-  *rtinherit* (*t*) flag is set on the mount point
-  (`xfs_io -c lsattr /data/rustfs0`). See
-  [Placing Data on the Main Device](/docs/filesystems/xfs#placing-data-on-the-main-device).
-
 ## Learn More
 
 - [RustFS documentation](https://docs.rustfs.com/en/)
