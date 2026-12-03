@@ -562,25 +562,6 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 ## Troubleshooting
 
-- **"Kubernetes cluster unreachable: Get "http://localhost:8080/version""
-  from *helm* on a *k3s* node.** *helm* does not read the *k3s* kubeconfig by
-  default. Set `export KUBECONFIG=/etc/rancher/k3s/k3s.yaml` (the *k3s*
-  `--write-kubeconfig-mode 644` option makes it readable by non-root users).
-
-- **"Permission denied" when listing replica directories.** Replica
-  directories are created with mode 0700 and owned by root. Run *ls*,
-  *xfs_io* and *xfs_bmap* on them as root.
-
-- **Snapshot stays in the list after deletion.** The newest snapshot cannot
-  be merged into the live volume head. It remains with `markRemoved: true`
-  until the next snapshot is created, or its space is freed by trim when
-  *unmapMarkSnapChainRemoved* is enabled. See
-  [Space Reclaim](#space-reclaim-trim-snapshots-and-volume-deletion).
-
-- **Space is not freed after deleting files in a volume.** The workload's
-  file system does not discard deleted blocks by default. Run *fstrim* on the
-  volume or configure a recurring trim job.
-
 - **Replica files are not on the zoned device.** If *xfs_io -c lsattr* does
   not show the `r` flag for `volume-*.img` files, check that the drive was
   formatted with *zoned=1* in the *mkfs.xfs* output and that the *rtinherit*
