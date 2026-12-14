@@ -57,8 +57,8 @@ NVMe ZNS, *nullblk*, etc.), file systems and device mapper targets.
 All checks are performed for the system where *zbd-check* is executed.
 
 To learn more about how to install and use *zbd-check*,
-see <a href="https://github.com/westerndigitalcorporation/zbd-tools/blob
-/master/README.md" target="_blank">the project README file</a>.
+see <a href="https://github.com/westerndigitalcorporation/zbd-tools/blob/master/README.md"
+target="_blank">the project README file</a>.
 
 ### Example
 
