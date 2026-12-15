@@ -188,12 +188,11 @@ All kernel versions since 4.10 include zoned block device support. However, as
 shown in the figure [Kernel versions and features](#kernel-versions), some
 versions are recommended over others.
 
-* **Long Term Stable (LTS) Versions** Kernel versions 5.10, 5.15, 6.1, 6.6,
-  6.12 and 6.18 are long term stable kernel versions that include bug fixes
-  backported from fixes in the mainline (development) kernel. These versions
-  benefit from stability improvements that were developed for higher versions.
-  Fixes to the zoned-block-device support infrastructure are also backported to
-  these versions.
+* **Long Term Stable (LTS) Versions** Kernel versions 6.1, 6.6, 6.12 and 6.18
+  are the long term stable kernel versions currently maintained. These versions
+  benefit from stability improvements and from bug fixes backported from the
+  mainline (development) kernel. Fixes to the zoned-block-device support
+  infrastructure are also backported to them.
 
 * **Latest Stable Version** While not necessarily marked as a long-term stable
   version, the latest stable kernel version receives all bug fixes developed in
