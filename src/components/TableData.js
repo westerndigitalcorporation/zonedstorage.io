@@ -166,7 +166,7 @@ export const OpensuseZbdSupport = [
          },
          {
             distribution: "Tumbleweed",
-            kernel: "Latest Stable 5.9 +",
+            kernel: "Rolling (latest stable 5.9+)",
             zbczac: "Yes",
             nvmezns: "Yes",
             nullblk: "Yes",
@@ -441,7 +441,7 @@ export const OpensuseDeviceMapper = [
         },
         {
             distribution: "Tumbleweed",
-            kernel: "Latest Stable 5.9 +",
+            kernel: "Rolling (latest stable 5.9+)",
             f2fs:"Yes",
             zonefs: "Yes",
             zbczac: "Yes",
