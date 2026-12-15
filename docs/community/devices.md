@@ -1,10 +1,11 @@
 ---
 id: devices
-title: Sample Inquiries
-sidebar_label: Zoned Storage Device Sample Inquiries
-hide_title: true
+title: Device sample inquiries
 ---
 
-We offer device samples (SSDs with ZNS support and SMR HDDs) to partners and universities that like to work on the zoned storage eco-system.
+Partners and universities working on the zoned storage ecosystem can request
+samples of host-managed SMR hard drives and NVMe SSDs with Zoned Namespaces
+(ZNS) support.
 
-Email your questions and inquiries to the ZonedStorage.io team at <a href="mailto:zonedstorage@wdc.com?subject=Sample Inquiry">zonedstorage@wdc.com</a>.
+For questions about availability or to request a sample, email
+[zonedstorage@wdc.com](mailto:zonedstorage@wdc.com?subject=Sample%20Inquiry).

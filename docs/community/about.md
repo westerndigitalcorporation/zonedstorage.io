@@ -25,8 +25,7 @@ preserve, access and transform an ever-increasing diversity of
 data. Everywhere data lives, from advanced data centers to mobile
 sensors to personal devices, our industry-leading solutions deliver
 the possibilities of data. Western Digital data-centric solutions
-are marketed under the Western Digital, G-Technology, SanDisk, and
-WD brands.
+are marketed under the Western Digital, G-Technology, and WD brands.
 
 Please visit [WesternDigital.com](https://www.westerndigital.com) for
 more information.

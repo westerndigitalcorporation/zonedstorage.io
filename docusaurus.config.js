@@ -147,15 +147,6 @@ const config = {
             ],
           },
           {
-            title: 'Community',
-            items: [
-              {
-                label: 'Matrix',
-                href: 'https://app.element.io/#/room/#zonedstorage-general:matrix.org',
-              },
-            ],
-          },
-          {
             title: 'More',
             items: [
               {
