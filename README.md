@@ -5,8 +5,7 @@ static website generator.
 
 ## Prerequisites
 
-For local builds, install Node.js and Yarn Classic. GitHub Actions uses
-Node.js 24 and Yarn 1.
+For local builds, use Node.js 24 and Yarn Classic (1.x), as on GitHub Actions.
 
 On Fedora/CentOS systems, run:
 
@@ -111,6 +110,11 @@ GitHub Actions**. Verify that the custom domain is `zonedstorage.io` and
 
 `make all` installs the versions recorded in `yarn.lock`. Commit changes to
 `yarn.lock` alongside any dependency changes in `package.json`.
+Yarn warns about the security fixes in `resolutions` because the upstream
+packages still request older versions. When upgrading Docusaurus or Cheerio,
+remove overrides that are no longer needed and check both `make build` and
+`yarn start`.
+
 To install dependencies without building the site, run:
 
 ```
