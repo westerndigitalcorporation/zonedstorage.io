@@ -5,8 +5,8 @@ static website generator.
 
 ## Prerequisites
 
-To build, locally test and deploy to GitHub pages the zonedstorage.io site,
-*nodejs* and the *yarn* dependency manager must be installed first.
+For local builds, install Node.js and Yarn Classic. GitHub Actions uses
+Node.js 24 and Yarn 1.
 
 On Fedora/CentOS systems, run:
 
@@ -44,7 +44,7 @@ $ make serve
 
 A local http server is run to locally serve the site on http://0.0.0.0:3000.
 
-`yarn build` (used by `make`) and `yarn deploy` write their generated files to
+`yarn build` (used by `make`) writes its generated files to
 `.docusaurus-build`, while the `yarn start` development server uses
 `.docusaurus`. This lets a production build run while the development server is
 running: sharing one directory makes the server load production-only client
@@ -95,19 +95,23 @@ both themes. Run `yarn build` to check production rendering and links.
 
 ## Deploying
 
-To build and deploy the site to GitHub pages, the following command is provided.
+GitHub Actions runs `make build` on pull requests to `main` without publishing.
+Every push to `main` (including a merged pull request) builds the site and
+deploys the resulting `build/` directory directly to GitHub Pages. A failed
+build leaves the published site unchanged.
 
-```
-$ make deploy GH_USER=<github-user-id>
-```
+To redeploy, open **Actions → Build and deploy zonedstorage.io → Run workflow**
+and select `main`. Other branches build without deploying.
 
-Where *github-user-id* is the GitHub user account ID to gain write access to
-the gh-pages branch of the repository.
+For initial setup, choose **Settings → Pages → Build and deployment → Source →
+GitHub Actions**. Verify that the custom domain is `zonedstorage.io` and
+**Enforce HTTPS** is enabled. The workflow does not push to `gh-pages`.
 
 ## Package Dependencies Management
 
-All package dependendies are installed automatically when running `make all`.
-To manually perform this operation, the following command is available.
+`make all` installs the versions recorded in `yarn.lock`. Commit changes to
+`yarn.lock` alongside any dependency changes in `package.json`.
+To install dependencies without building the site, run:
 
 ```
 $ make dependencies
