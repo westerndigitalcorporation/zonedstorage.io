@@ -1,15 +1,24 @@
 ---
 id: support
-title: Support
-sidebar_label: Hello from the Zoned Storage Community
-hide_title: true
+title: Discussion and support
 ---
 
-For real-time discussions, join us on one of the below platforms:
+Ask questions about zoned storage or discuss your setup with other users and
+developers:
 
- * [Matrix - Join #zonedstorage-general:matrix.org](https://app.element.io/#/room/#zonedstorage-general:matrix.org)
- * [IRC @ OFTC - Join #zonedstorage](https://webchat.oftc.net/?channels=zonedstorage)
+- [Matrix: #zonedstorage-general:matrix.org](https://app.element.io/#/room/#zonedstorage-general:matrix.org)
+- [IRC: #zonedstorage on OFTC](https://webchat.oftc.net/?channels=zonedstorage)
 
-Questions, requests for additional content, and error reports can be reported through the respective respositories.
+To report a documentation error or request a new guide,
+[open an issue on GitHub](https://github.com/westerndigitalcorporation/zonedstorage.io/issues/new).
+Include the page URL and describe what is incorrect or missing.
 
+For a bug in a tool, library or file system, use that project's issue tracker
+or mailing list. Include the software version, your kernel version and the
+steps to reproduce the problem.
 
+## Contribute
+
+If you've tested a configuration or found a gap in the documentation, you can
+discuss it on Matrix or IRC, or submit a pull request to the
+[documentation repository](https://github.com/westerndigitalcorporation/zonedstorage.io).
