@@ -37,7 +37,7 @@ const guides = [
     href: '/docs/getting-started/zns-device',
     description:
       'Configure a QEMU-emulated NVMe zoned namespace and inspect its zones from a Linux guest.',
-    image: 'intro-zns.png',
+    image: 'intro-zns.svg',
     imageAlt:
       'Conventional SSD flash management compared with application-directed zones on a ZNS SSD.',
   },
