@@ -45,11 +45,13 @@ crw-------. 1 root root 10, 123 Jan  6 19:18 /dev/zloop-control
 ```
 
 Reading */dev/zloop-control* lists the commands and options supported by the
-running kernel. Newer kernels accept more options than shown here.
+running kernel. The example below shows the options in Linux 7.1.
+Linux 6.19 added *zone_append* and *ordered_zone_append*. Linux 7.1 added
+*discard_write_cache* and *max_open_zones*.
 
 ```plaintext
 # cat /dev/zloop-control
-add id=%d,capacity_mb=%u,zone_size_mb=%u,zone_capacity_mb=%u,conv_zones=%u,base_dir=%s,nr_queues=%u,queue_depth=%u,buffered_io
+add id=%d,capacity_mb=%u,zone_size_mb=%u,zone_capacity_mb=%u,conv_zones=%u,base_dir=%s,nr_queues=%u,queue_depth=%u,buffered_io,zone_append=%u,ordered_zone_append,discard_write_cache,max_open_zones=%u
 remove id=%d
 ```
 
@@ -64,7 +66,11 @@ The options that control the zone configuration are shown in the table below.
 | zone_size_mb | zone size in MiB | The size of each zone; must be a power of two (default: 256) |
 | zone_capacity_mb | zone capacity in MiB | The capacity of sequential zones (default: zone size) |
 | conv_zones | number | Number of conventional zones, starting at sector 0 (default: 8) |
+| max_open_zones | number | Maximum number of open sequential write required zones, reported in `/sys/block/zloopX/queue/max_open_zones` (default: 0, no limit; kernel 7.1 and later) |
 | base_dir | path | Directory containing one subdirectory of zone files per device (default: */var/local/zloop*) |
+| zone_append | 0 or 1 | Enable or disable native zone append support (default: 1, enabled). With it disabled, the block layer emulates zone append using regular write operations (kernel 6.19 and later) |
+| ordered_zone_append | flag | Mitigate zone append reordering, which can reduce the number of extents needed to map a file's data (default: disabled; kernel 6.19 and later) |
+| discard_write_cache | flag | When the device is removed, truncate each zone file back to the size recorded at the last flush, discarding data that was not explicitly persisted (default: disabled; kernel 7.1 and later) |
 
 </center>
 
