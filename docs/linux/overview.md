@@ -181,6 +181,11 @@ title="Kernel versions and supported features"/>
 * **zloop** Kernel 6.16 introduced the [*zloop*](/docs/device-emulation/zloop)
   zoned loop block device driver, which emulates zoned block devices using
   regular files as backing storage.
+* **Zoned ublk** Kernel 6.6 added the `UBLK_F_ZONED` feature flag to the *ublk*
+  users block device driver, together with the zone append, zone management and
+  report zones operations of its user command interface. A user space *ublk*
+  server can therefore export a host-managed zoned block device without any
+  kernel driver changes.
 
 ## Recommended Kernel Versions
 
