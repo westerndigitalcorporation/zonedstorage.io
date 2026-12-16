@@ -71,6 +71,8 @@ below.
 | zone_nr_conv | number | Number of conventional zones (default: 0) |
 | zone_max_open | number | Maximum number of open zones (default: 0, meaning no limit) |
 | zone_max_active | number | Maximum number of active zones (default: 0, meaning no limit) |
+| zone_append_max_sectors | number in 512B sectors | Maximum size of a zone append command. Specify 0 to have the block layer emulate zone append using regular write operations (default: large enough that zone append is passed to the device; kernel 6.10 and later) |
+| zone_full | 0 or 1 | Initialize the sequential write required zones as full instead of empty (default: disabled; kernel 6.11 and later) |
 
 </center>
 
