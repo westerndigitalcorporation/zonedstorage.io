@@ -186,6 +186,11 @@ title="Kernel versions and supported features"/>
   report zones operations of its user command interface. A user space *ublk*
   server can therefore export a host-managed zoned block device without any
   kernel driver changes.
+* **Cached Zone Reports** Kernel 6.19 added the *BLKREPORTZONEV2* *ioctl()*
+  command and the `BLK_ZONE_REP_CACHED` flag, which let a driver answer a zone
+  report from the zone information it already tracks instead of reading it from
+  the device (see
+  [*ioctl()* Commands](/docs/linux/zbd-api#ioctl-commands)).
 
 ## Recommended Kernel Versions
 
