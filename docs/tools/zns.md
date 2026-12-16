@@ -29,19 +29,21 @@ nvme block device (ex: /dev/nvme0n1).
 Zoned Namespace Command Set
 
 The following are all implemented sub-commands:
-  id-ctrl             Retrieve ZNS controller identification
-  id-ns               Retrieve ZNS namespace identification
-  zone-mgmt-recv      Sends the zone management receive command
-  zone-mgmt-send      Sends the zone management send command
-  report-zones        Retrieve the Report Zones report
-  close-zone          Closes one or more zones
-  finish-zone         Finishes one or more zones
-  open-zone           Opens one or more zones
-  reset-zone          Resets one or more zones
-  offline-zone        Offlines one or more zones
-  set-zone-desc       Attaches zone descriptor extension data
-  zone-append         Writes data and metadata (if applicable), appended to the end of the requested zone
-  changed-zone-list   Retrieves the changed zone list log
+  list                List all NVMe devices with Zoned Namespace Command Set support
+  id-ctrl             Send NVMe Identify Zoned Namespace Controller, display structure
+  id-ns               Send NVMe Identify Zoned Namespace Namespace, display structure
+  report-zones        Report zones associated to a Zoned Namespace
+  reset-zone          Reset one or more zones
+  close-zone          Close one or more zones
+  finish-zone         Finish one or more zones
+  open-zone           Open one or more zones
+  offline-zone        Offline one or more zones
+  set-zone-desc       Attach zone descriptor extension data to a zone
+  zrwa-flush-zone     Flush LBAs associated with a ZRWA to a zone.
+  changed-zone-list   Retrieve the changed zone list log
+  zone-mgmt-recv      Send the zone management receive command
+  zone-mgmt-send      Send the zone management send command
+  zone-append         Append data and metadata (if applicable) to a zone
 ```
 
 ### Identify ZNS Controller
