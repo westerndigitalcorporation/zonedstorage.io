@@ -51,10 +51,9 @@ The following are all implemented sub-commands:
 
 ### Identify ZNS Controller
 
-The Zoned Namespace Command Set specification currently defines only one field
-in the command set's Identify Controller: the Zone Append Size Limit (ZASL).
-The Zone Append Size Limit (ZASL) encodes the maximum command size for a Zone
-Append command. The example below returns '5', which corresponds to 128k bytes
+The Zone Append Size Limit (ZASL) field of the command set's Identify
+Controller structure encodes the maximum command size for a Zone Append
+command. The example below returns '5', which corresponds to 128k bytes
 (the maximum size that can be appended in this example):
 
 ```plaintext
