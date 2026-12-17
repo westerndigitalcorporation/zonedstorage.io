@@ -145,6 +145,13 @@ Use the following command to list the zones of a device:
   ...
 ```
 
+:::note
+Starting with *util-linux* 2.42, *blkzone report* prints `wptr N/A` instead of
+`wptr 0x000000` for zones that have no write pointer: conventional zones and
+sequential zones in the not-write-pointer, full, read-only or offline
+condition. The sample above shows the output of earlier releases.
+:::
+
 To restrict the report to a range of zones, use the options `--offset` and
 `--count`. For example, to report only the first sequential zone
 of a disk starting at sector 274726912, use the following command:
