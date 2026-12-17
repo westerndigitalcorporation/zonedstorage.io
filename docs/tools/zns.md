@@ -76,25 +76,50 @@ mar     : 0xffffffff
 mor     : 0xffffffff
 rrl     : 0
 frl     : 0
+rrl1    : 0
+rrl2    : 0
+rrl3    : 0
+frl1    : 0
+frl2    : 0
+frl3    : 0
+numzrwa : 0x0
+zrwafg  : 0
+zrwasz  : 0
+zrwacap : 0
 lbafe  0: zsze:0x100000 zdes:0 (in use)
 ```
 
-Find more detailed information with the '-H' (human readable) option:
+Find more detailed information with the `-v` (*--verbose*) option (nvme-cli
+2.x used `-H`/*--human-readable* for this, which now only prints a deprecation
+warning and behaves like `-v`):
 
 ```plaintext
-# nvme zns id-ns /dev/nvme1n1  -H
+# nvme zns id-ns /dev/nvme1n1 -v
 ZNS Command Set Identify Namespace:
 zoc     : 0   Zone Operation Characteristics
   [1:1] : 0     Zone Active Excursions: No
   [0:0] : 0     Variable Zone Capacity: No
 
 ozcs    : 1   Optional Zoned Command Support
-  [2:2] : 0x1   Read Across Zone Boundaries: Yes
+  [0:0] : 0x1   Read Across Zone Boundaries: Yes
+  [1:1] : 0x0   Zone Random Write Area: No
 
-mar     : 0xffffffff
-mor     : 0xffffffff
+mar     : No Active Resource Limit
+mor     : No Open Resource Limit
 rrl     : Not Reported
 frl     : Not Reported
+rrl1    : Not Reported
+rrl2    : Not Reported
+rrl3    : Not Reported
+frl1    : Not Reported
+frl2    : Not Reported
+frl3    : Not Reported
+numzrwa : 0x0
+zrwafg  : 0
+zrwasz  : 0
+zrwacap : 0   Zone Random Write Area Capability
+  [0:0] : 0x0   Explicit ZRWA Flush Operations: No
+
 LBA Format Extension  0 : Zone Size: 0x100000 LBAs - Zone Descriptor Extension Size: 0 bytes (in use)
 ```
 
@@ -110,6 +135,16 @@ computer-friendly json format by using the '-o json' option:
   "mor" : 4294967295,
   "rrl" : 0,
   "frl" : 0,
+  "rrl1" : 0,
+  "rrl2" : 0,
+  "rrl3" : 0,
+  "frl1" : 0,
+  "frl2" : 0,
+  "frl3" : 0,
+  "numzrwa" : 0,
+  "zrwafg" : 0,
+  "zrwasz" : 0,
+  "zrwacap" : 0,
   "lbafe" : [
     {
       "zsze" : 1048576,
