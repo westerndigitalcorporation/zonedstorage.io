@@ -105,8 +105,14 @@ driver can be listed by running the following commands:
 # modprobe null_blk nr_devices=0
 
 # cat /sys/kernel/config/nullb/features
-memory_backed,discard,bandwidth,cache,badblocks,zoned,zone_size,zone_capacity,zone_nr_conv,zone_max_open,zone_max_active
+badblocks,blocking,blocksize,cache_size,fua,completion_nsec,discard,home_node,hw_queue_depth,irqmode,max_sectors,mbps,memory_backed,no_sched,poll_queues,power,queue_mode,shared_tag_bitmap,shared_tags,size,submit_queues,use_per_node_hctx,virt_boundary,zoned,zone_capacity,zone_max_active,zone_max_open,zone_nr_conv,zone_offline,zone_readonly,zone_size,zone_append_max_sectors,zone_full
 ```
+
+Kernels 6.12 and later list `zone_append_max_sectors` and `zone_full` in that
+output; these two *configfs* attributes are the per-device counterparts of the
+module arguments of the same name (kernels 6.10 and 6.11 and later).
+`zone_readonly` and `zone_offline` are write-only attributes that inject those
+zone conditions.
 
 The *configfs* interface can be used to script the creation of emulated zoned
 block devices with a range of possible zone configurations. An example is
