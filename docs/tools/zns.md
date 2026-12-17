@@ -185,8 +185,14 @@ option means "all zones") (WARNING: this effectively deletes the zone's data).
 
 ```plaintext
 # nvme zns reset-zone /dev/nvme1n1 -a
-zns-reset-zone: Success, action:4 zone:0 nsid:1
 ```
+:::note
+Since nvme-cli 3.0, the zone management commands and *zone-append* are
+silent on success and print nothing without an error. Pass `-v`
+(*--verbose*) to see the confirmation message, which changed shape as well:
+`nvme zns reset-zone /dev/nvme1n1 -a -v` prints
+`zns-reset-zone: Success, action:4 zone:0 all:1 zcapc:0 nsid:1`.
+:::
 
 'report-zones' now shows that all the zones have been reset to the empty state:
 
@@ -212,7 +218,6 @@ consumes an Open Resource. Run this command to open the first zone:
 
 ```plaintext
 # nvme zns open-zone /dev/nvme1n1
-zns-open-zone: Success, action:3 zone:0 nsid:1
 ```
 
 Verify its current state:
@@ -231,7 +236,6 @@ open zones and implicitly open zones. Run this command to close the first zone:
 
 ```plaintext
 # nvme zns close-zone /dev/nvme1n1
-zns-close-zone: Success, action:1 zone:0 nsid:1
 ```
 
 Verify its current state:
@@ -250,7 +254,6 @@ zone:
 
 ```plaintext
 # nvme zns finish-zone /dev/nvme1n1
-zns-finish-zone: Success, action:2 zone:0 nsid:1
 ```
 
 Verify its current state:
@@ -270,7 +273,6 @@ the zone is reset. Run this command to offline the first zone:
 
 ```plaintext
 # nvme zns offline-zone /dev/nvme1n1
-zns-offline-zone: Success, action:5 zone:0 nsid:1
 ```
 
 Verify its current state:
@@ -284,13 +286,12 @@ SLBA: 0x100000   WP: 0x100000   Cap: 0x100000   State: EMPTY        Type: SEQWRI
 
 ### Zone Append
 
-You can append data to specific zones. In this method, you specify only which zone to append data to. The device returns the LBA where it stored the data. Below are some examples:
+You can append data to specific zones. In this method, you specify only which zone to append data to. The device returns the LBA where it stored the data. Since nvme-cli 3.0, that LBA is printed only with `-v` (*--verbose*); without it, a successful append is silent. Below are some examples:
 
 Append "hello world" to the first zone block (512 bytes in this example):
 
 ```plaintext
 # echo "hello world" | nvme zns zone-append /dev/nvme1n1 -z 512
-Success appended data to LBA 0
 ```
 
 Read the data back from LBA 0 to verify that it saved our data:
@@ -298,18 +299,15 @@ Read the data back from LBA 0 to verify that it saved our data:
 ```plaintext
 # nvme read /dev/nvme1n1 -z 512
 hello world
-read: Success
 ```
 
 Append more data and verify its contents:
 
 ```plaintext
 # echo "goodbye world" | nvme zns zone-append /dev/nvme1n1 -z 512
-Success appended data to LBA 1
 
 # nvme read /dev/nvme1n1 -z 512 -s 1
 goodbye world
-read: Success
 ```
 
 Because two blocks have been appended to zone 0, we can check the current
