@@ -157,8 +157,10 @@ computer-friendly json format by using the '-o json' option:
 ### Reporting Zones
 
 The 'report-zones' command provides information on individual zones, including
-their current zone state and write pointer. The following example retreives the
-first 10 zone descriptors:
+their current zone state and write pointer. The example output below is
+decoded: run the command without `-v` and the *State* and *Type* columns hold
+numbers, and an extra *AttrsInfo* column follows *Attrs*. The following example
+retreives the first 10 zone descriptors:
 
 ```plaintext
 # nvme zns report-zones /dev/nvme1n1 -d 10
