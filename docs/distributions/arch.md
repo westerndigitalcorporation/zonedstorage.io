@@ -52,9 +52,10 @@ latest kernel shipped with Arch.
 
 ## Available Pre-Compiled Packages
 
-The community-driven AUR (Arch User Repository) package repository provides
-pre-compiled software packages for Arch-based Linux distribution users. The
-packages that support zoned block devices are shown below.
+Most of the packages supporting zoned block devices are in the official
+*core* and *extra* repositories and are installed with *pacman*. The
+community-driven AUR (Arch User Repository) provides the remaining ones, built
+from source by their maintainers.
 
 * System utility packages:
     - *util-linux*
@@ -62,13 +63,13 @@ packages that support zoned block devices are shown below.
     - *sg3-utils*
 
 * Library related Packages:
-    - *libzbd* (includes cli and gtk tools)
+    - *libzbd* (includes cli and gtk tools; AUR)
     - *util-linux-libs* (includes libblkid)
 
 * File System related packages:
     - *btrfs-progs*
     - *f2fs-tools*
-    - *zonefs-tools*
+    - *zonefs-tools* (AUR)
 
 * Device Mapper related packages:
-    - *dm-zoned-tools*
+    - *dm-zoned-tools* (AUR)
