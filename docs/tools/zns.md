@@ -6,9 +6,10 @@ sidebar_label: ZNS Tools
 
 # ZNS Tools
 
-Zoned namespace support was added to the Linux kernel in version 5.9. The
-initial driver release requires the namespace to implement the "Zone Append"
-command in order to work with the kernel's block stack.
+Zoned namespace support was added to the Linux kernel in version 5.9.
+Kernels up to version 5.14 bound a zoned namespace only if it implemented
+the "Zone Append" command; since kernel 5.15, a namespace that lacks zone
+append support binds but is forced to read-only mode.
 
 ## nvme-cli
 
