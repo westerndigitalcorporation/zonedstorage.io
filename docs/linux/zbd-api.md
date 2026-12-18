@@ -38,6 +38,8 @@ are shown in the following table.
 | /sys/block/*dev name*/queue/zone_append_max_bytes | 5.8.0 | Maximum size in bytes of a zone append write operation |
 | /sys/block/*dev name*/queue/max_open_zones | 5.9.0 | Maximum number of open zones |
 | /sys/block/*dev name*/queue/max_active_zones | 5.9.0 | Maximum number of active zones |
+| /sys/block/*dev name*/queue/zone_write_granularity | 5.12.0 | Granularity in 512-byte sectors of write operations to a zone |
+| /sys/block/*dev name*/queue/zoned_qd1_writes | 7.1.0 | Write operations serialized through a single issuer context at queue depth 1 |
 
 </center>
 
