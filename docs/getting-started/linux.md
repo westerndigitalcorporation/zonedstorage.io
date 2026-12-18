@@ -210,8 +210,12 @@ application.
 
 In kernel version 4.16, the implementation of zone write locking was moved to
 the *deadline* and *mq-deadline* block I/O scheduler. Therefore, in kernels of
-version 4.16 and higher, you must use this scheduler with zoned block devices
-in order to make the kernel guarantee the order of write commands.
+version 4.16 up to and including version 6.9, you must use this scheduler with
+zoned block devices in order to make the kernel guarantee the order of write
+commands. Since kernel version 6.10, write ordering control is implemented in
+the block layer itself using zone write plugging, and no specific block I/O
+scheduler is required anymore (see
+[Write Ordering Control](/docs/linux/config#write-ordering-control)).
 
 :::note
 The *mq-deadline* block I/O scheduler is enabled only if the SCSI multi-queue
@@ -228,9 +232,10 @@ To see which block I/O scheduler a zoned disk uses, run the following command:
 [none] mq-deadline kyber bfq
 ```
 
-If the disk block I/O scheduler that has been selected is not
-*mq-deadline* as in the example above, use the following command to
-change the scheduler:
+On a kernel from version 4.16 to 6.9, the scheduler must be *mq-deadline*. On
+kernels 6.10 and later the choice does not affect write ordering, but some
+setups still benefit from *mq-deadline*; to select it, use the following
+command:
 
 ```plaintext
 # echo mq-deadline > /sys/block/sdb/queue/scheduler
