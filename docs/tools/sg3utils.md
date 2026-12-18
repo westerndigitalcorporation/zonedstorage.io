@@ -133,9 +133,9 @@ The help output of the commands below uses the term "LBA". In this context,
 block size of the disk.
 :::
 
-### sg_rep_zone
+### sg_rep_zones
 
-Running the command `sg_rep_zone` with the `--help` option returns a simple
+Running the command `sg_rep_zones` with the `--help` option returns a simple
 usage explanation.
 
 ```plaintext
@@ -161,10 +161,10 @@ Usage: sg_rep_zones  [--help] [--hex] [--maxlen=LEN] [--partial]
 Performs a SCSI REPORT ZONES command.
 ```
 
-Below is an example of the `sg_rep_zone` utility output:
+Below is an example of the `sg_rep_zones` utility output:
 
 ```plaintext
-# sg_rep_zone /dev/sdd
+# sg_rep_zones /dev/sdd
 Report zones response:
   Same=1: zone type and length same in each descriptor
 
@@ -305,7 +305,7 @@ the *sg_reset_wp* utility.
 
 The following example shows a sequence of commands that illustrate the effects
 that the *sg_zone* and *sg_reset_wp* commands have on the condition of a zone,
-as reported with *sg_rep_zone*. At the beginning of this sequence of commands,
+as reported with *sg_rep_zones*. At the beginning of this sequence of commands,
 the sequential zone on the disk is explicitly opened from an empty condition.
 Then the zone is transitioned to a full condition by using the "zone finish"
 command. Finally, the zone is again reset to an empty condition.
