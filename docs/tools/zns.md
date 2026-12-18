@@ -17,8 +17,8 @@ Open source tooling for zns is provided by <a
 href="https://github.com/linux-nvme/nvme-cli" target="_blank">nvme-cli</a>
 (version 1.12 and later).  The *zns* commands and their output changed
 considerably across the 2.x and 3.x releases, so the examples on this page
-follow nvme-cli 3.3, the current release. We recommend that you use the latest
-version.
+follow nvme-cli 3.3, the current stable release at the time of writing. We
+recommend that you use the latest version.
 
 The ZNS-specific commands all use the *zns* command line prefix. See more *zns* 
 commands by running the *zns help* command:
