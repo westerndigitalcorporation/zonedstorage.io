@@ -191,6 +191,12 @@ title="Kernel versions and supported features"/>
   report from the zone information it already tracks instead of reading it from
   the device (see
   [*ioctl()* Commands](/docs/linux/zbd-api#ioctl-commands)).
+* **Single Issuer Context Zoned Writes** Kernel 7.1 added the
+  `zoned_qd1_writes` device queue attribute, which controls issuing all writes
+  serialized by zone write plugging through a single kernel thread at a queue
+  depth of 1. This is the default for rotational zoned block devices such as
+  SMR HDDs (see
+  [Zone Write Plugging](/docs/linux/sched#zone-write-plugging)).
 
 ## Recommended Kernel Versions
 
