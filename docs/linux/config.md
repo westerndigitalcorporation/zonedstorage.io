@@ -76,8 +76,9 @@ The NVM Express Zoned Namespace Command Set depends on `CONFIG_BLK_DEV_ZONED`
 and `CONFIG_NVME_CORE`. It is automatically built if both of these configuration
 options are enabled.
 
-This driver requires the device to support the Zone Append command to
-successfully bind to a zoned namespace. It does not support Zone Excursions.
+This driver requires the device to support the Zone Append command. A
+namespace that does not support it is bound in read-only mode only. The driver
+does not support Zone Excursions.
 See [Zoned Namespace (ZNS) SSDs](/docs/introduction/zns) for more details about
 these features.
 
