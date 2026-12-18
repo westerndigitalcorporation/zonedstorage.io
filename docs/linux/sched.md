@@ -215,6 +215,16 @@ Similarly to zone write locking, zone write plugging does not affect read
 commands in any way. Read requests are not serialized using the per zone list of
 BIO.
 
+Since kernel 7.1, the writes serialized by a zone write plug can be issued
+through a single per device issuer kernel thread operating at a queue depth of
+1. This is controlled by the read/write *sysfs* attribute
+`/sys/block/<dev>/queue/zoned_qd1_writes`, which is visible only for zoned
+block devices. The default value is 1 for rotational zoned block devices (e.g.
+SMR HDDs) and 0 for non-rotational devices (e.g. NVMe ZNS SSDs and zoned UFS
+devices). The default may not be appropriate for some devices, such as devices
+accessed over a high latency network connection; setting the attribute to 0
+disables the single issuer context.
+
 ## Block I/O Scheduler Configuration
 
 The *deadline* and *mq-deadline* schedulers must be enabled in the kernel
