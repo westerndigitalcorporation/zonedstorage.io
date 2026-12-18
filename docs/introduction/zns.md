@@ -147,7 +147,8 @@ To avoid this problem, the ZNS specification introduced the new [*Zone
 Append*](/docs/introduction/zoned-storage#zone-append) command. Support for this
 command is defined as optional in the ZNS specification. However, Linux support
 for zoned block devices requires that a ZNS device supports the zone append
-command.
+command: a namespace without zone append support is bound by the kernel in
+read-only mode only.
 
 ## Presentations
 
