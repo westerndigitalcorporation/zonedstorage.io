@@ -24,10 +24,16 @@ commands by running the *zns help* command:
 
 ```plaintext
 # nvme zns help
+nvme-3.3
 usage: nvme zns <command> [<device>] [<args>]
 
-The '<device>' may be either an NVMe character device (ex: /dev/nvme0) or an
-nvme block device (ex: /dev/nvme0n1).
+Send NVMe Admin and I/O commands, manage NVMe devices, and configure
+NVMe-oF fabrics connections.
+
+'<device>' is one of:
+  - an NVMe controller device (ex: /dev/nvme0)
+  - an NVMe namespace device (ex: /dev/nvme0n1)
+  - a mctp address (ex: mctp:<net>,<eid>[:ctrl-id])
 
 Zoned Namespace Command Set
 
