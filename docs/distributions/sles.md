@@ -57,9 +57,9 @@ options CONFIG_F2FS_FS and CONFIG_XFS_RT are not set).
 ## Available Pre-Compiled Packages
 
 SLES does not provide a complete set of pre-compiled application and library
-packages supporting zoned block devices. In particular, a pre-compiled package
-for the *zonefs* utilities is missing (*zonefs-tools* needs to be compiled from
-source).
+packages supporting zoned block devices. In particular, *libzbd* is missing and
+must be compiled from source. The *zonefs* utilities come from SUSE Package
+Hub, an extra repository that is not enabled by default.
 
 * System utilities packages:
     - *util-linux* (*blkzone* utility)
@@ -71,6 +71,7 @@ source).
     - *libnvme1* (and *libnvme-devel*)
 
 * File systems related packages:
+    - *zonefs-tools* (SUSE Package Hub)
     - *btrfsprogs*
     - *f2fs-tools*
 
