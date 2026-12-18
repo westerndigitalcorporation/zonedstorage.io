@@ -292,7 +292,9 @@ Because zoned devices do not allow in-place updates, persistent preallocations
 can fundamentally not be supported with a zoned block device.
 
 Additionally, disk quotas and reference-counted block sharing (reflink) are
-currently not supported (that is expected to change in the near future).
+currently not supported; reflink stays rejected: mounting a filesystem with
+reflink enabled on a zoned realtime device fails and *mkfs.xfs* disables
+reflink for a zoned realtime device. This is expected to change in the future.
 
 ## System Requirements
 
