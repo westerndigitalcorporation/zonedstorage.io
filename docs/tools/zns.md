@@ -6,9 +6,10 @@ sidebar_label: ZNS Tools
 
 # ZNS Tools
 
-Zoned namespace support was added to the Linux kernel in version 5.9. The
-initial driver release requires the namespace to implement the "Zone Append"
-command in order to work with the kernel's block stack.
+Zoned namespace support was added to the Linux kernel in version 5.9.
+Kernels up to version 5.14 bound a zoned namespace only if it implemented
+the "Zone Append" command; since kernel 5.15, a namespace that lacks zone
+append support binds but is forced to read-only mode.
 
 ## nvme-cli
 
@@ -16,18 +17,24 @@ Open source tooling for zns is provided by <a
 href="https://github.com/linux-nvme/nvme-cli" target="_blank">nvme-cli</a>
 (version 1.12 and later).  The *zns* commands and their output changed
 considerably across the 2.x and 3.x releases, so the examples on this page
-follow nvme-cli 3.3, the current release. We recommend that you use the latest
-version.
+follow nvme-cli 3.3, the current stable release at the time of writing. We
+recommend that you use the latest version.
 
 The ZNS-specific commands all use the *zns* command line prefix. See more *zns* 
 commands by running the *zns help* command:
 
 ```plaintext
 # nvme zns help
+nvme-3.3
 usage: nvme zns <command> [<device>] [<args>]
 
-The '<device>' may be either an NVMe character device (ex: /dev/nvme0) or an
-nvme block device (ex: /dev/nvme0n1).
+Send NVMe Admin and I/O commands, manage NVMe devices, and configure
+NVMe-oF fabrics connections.
+
+'<device>' is one of:
+  - an NVMe controller device (ex: /dev/nvme0)
+  - an NVMe namespace device (ex: /dev/nvme0n1)
+  - a mctp address (ex: mctp:<net>,<eid>[:ctrl-id])
 
 Zoned Namespace Command Set
 

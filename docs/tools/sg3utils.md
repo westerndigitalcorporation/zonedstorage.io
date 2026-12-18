@@ -133,38 +133,68 @@ The help output of the commands below uses the term "LBA". In this context,
 block size of the disk.
 :::
 
-### sg_rep_zone
+### sg_rep_zones
 
-Running the command `sg_rep_zone` with the `--help` option returns a simple
+Running the command `sg_rep_zones` with the `--help` option returns a simple
 usage explanation.
 
 ```plaintext
 # sg_rep_zones --help
-Usage: sg_rep_zones  [--help] [--hex] [--maxlen=LEN] [--partial]
-                     [--raw] [--readonly] [--report=OPT] [--start=LBA]
-                     [--verbose] [--version] DEVICE
+Usage: sg_rep_zones  [--domain] [--find=ZT] [--force] [--help] [--hex]
+                     [--inhex=FN] [--json[=JO]] [--js_file=JFN]
+                     [--locator=LBA] [--maxlen=LEN] [--num=NUM]
+                     [--partial] [--raw] [--readonly] [--realm]
+                     [--report=OPT] [--start=LBA] [--statistics]
+                     [--verbose] [--version] [--wp] DEVICE
   where:
-    --help|-h          print out usage message
+    --domain|-d        sends a REPORT ZONE DOMAINS command
+    --find=ZT|-F ZT    find first zone with ZT zone type, starting at LBA
+                       if first character of ZT is - or !, find first
+                       zone that is not ZT
+    --force|-f         bypass some sanity checks when decoding response
+    --help|-h          print out usage message, use twice for more help
     --hex|-H           output response in hexadecimal; used twice
                        shows decoded values in hex
+    --inhex=FN|-i FN    decode contents of FN, ignore DEVICE
+    --json[=JO]|-j[=JO]    output in JSON instead of plain text
+                           Use --json=? for JSON help
+    --js-file=JFN|-J JFN    JFN is a filename to which JSON output is
+                            written (def: stdout); truncates then writes
+    --locator=LBA|-l LBA    similar to --start= option
     --maxlen=LEN|-m LEN    max response length (allocation length in cdb)
                            (def: 0 -> 8192 bytes)
-    --partial|-p       sets PARTIAL bit in cdb
+    --num=NUM|-n NUM    number of zones to output (def: 0 -> all)
+    --partial|-p       sets PARTIAL bit in cdb (def: 0 -> zone list
+                       length not altered by allocation length in cdb)
     --raw|-r           output response in binary
     --readonly|-R      open DEVICE read-only (def: read-write)
+    --realm|-e         sends a REPORT REALMS command
     --report=OPT|-o OP    reporting options (def: 0: all zones)
     --start=LBA|-s LBA    report zones from the LBA (def: 0)
                           need not be a zone starting LBA
+    --statistics|-S    gather statistics by reviewing zones
     --verbose|-v       increase verbosity
     --version|-V       print version string and exit
+    --wp|-w            output write pointer only
 
-Performs a SCSI REPORT ZONES command.
+Sends a SCSI REPORT ZONES, REPORT ZONE DOMAINS or REPORT REALMS command.
+By default sends a REPORT ZONES command. Give help option twice
+(e.g. '-hh') to see reporting options enumerated.
 ```
 
-Below is an example of the `sg_rep_zone` utility output:
+:::note
+The usage above is from *sg3_utils* 1.49. The *--num* and *--wp*
+options were added in release 1.45 and the *--domain*, *--realm* and
+*--inhex* options in release 1.47. Releases before 1.45 show a
+shorter list with only *--help*, *--hex*, *--maxlen*, *--partial*,
+*--raw*, *--readonly*, *--report*, *--start*, *--verbose* and
+*--version*.
+:::
+
+Below is an example of the `sg_rep_zones` utility output:
 
 ```plaintext
-# sg_rep_zone /dev/sdd
+# sg_rep_zones /dev/sdd
 Report zones response:
   Same=1: zone type and length same in each descriptor
 
@@ -305,7 +335,7 @@ the *sg_reset_wp* utility.
 
 The following example shows a sequence of commands that illustrate the effects
 that the *sg_zone* and *sg_reset_wp* commands have on the condition of a zone,
-as reported with *sg_rep_zone*. At the beginning of this sequence of commands,
+as reported with *sg_rep_zones*. At the beginning of this sequence of commands,
 the sequential zone on the disk is explicitly opened from an empty condition.
 Then the zone is transitioned to a full condition by using the "zone finish"
 command. Finally, the zone is again reset to an empty condition.
