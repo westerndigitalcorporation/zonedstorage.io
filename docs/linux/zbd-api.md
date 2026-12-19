@@ -132,6 +132,28 @@ device. The following shows an example with an NVMe ZNS device.
 14
 ```
 
+### Zone Write Granularity
+
+The minimum size and alignment, in 512B sectors, that write operations to the
+sequential zones of a device must respect can be read from the *sysfs* queue
+attribute file `zone_write_granularity`. For a device named *sdb*, the
+following command gives this value.
+
+```plaintext
+# cat /sys/block/sdb/queue/zone_write_granularity
+8
+```
+
+For a device that does not advertise a write granularity, this attribute
+reports the logical block size. When emulating a zoned device
+(see [Zoned Block Device Emulation](/docs/getting-started/zbd-emulation)), the
+granularity depends on the backing driver: a *null_blk* device always reports
+its logical block size (e.g. `512B` in the `lsblk -z` `ZONE-WGRAN` column),
+while a *zloop* device reports 4096 (8 sectors) regardless of its configured
+block size.
+
+### Emulation and Zone Resources
+
 When [emulating a zoned device](/docs/getting-started/zbd-emulation) using
 *zloop*, *null_blk*, *QEMU*, or *tcmu-runner*, the values of these attributes
 can be manually configured to emulate different physical device characteristics.
