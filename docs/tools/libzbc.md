@@ -10,8 +10,9 @@ import Image from '/src/components/Image';
 
 *libzbc* is a user library that provides functions for manipulating ZBC and ZAC
 disks. The command implementation of *libzbc* is compliant with the latest
-published versions of the ZBC and ZAC standards as defined by INCITS technical
-committees T10 (for ZBC) and T13 (for ZAC).
+standards defined by INCITS technical committees T10 (for ZBC) and T13 (for
+ZAC): the current release implements the INCITS 550 ZBC-2 standard and
+ZAC-2 revision 15.
 
 In addition to supporting ZBC and ZAC disks, *libzbc* may implement an emulation
 mode that allows the library to imitate the behavior of a host managed zoned
