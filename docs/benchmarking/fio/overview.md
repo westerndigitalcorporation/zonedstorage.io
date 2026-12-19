@@ -53,7 +53,9 @@ follows.
   any sector, using the new option `read_beyond_wp`.
 
 Additionally, finer control over the workload operation can be added with the
-following new options.
+following options, introduced with the *zbd* zone mode in *fio* 3.9 (later
+releases add more *zbd* options; see the *fio* documentation for the complete
+list).
 
 * **--max_open_zones** This option limits the number of zones that are being
   written by a workload. With this option, a random write workload cannot issue
