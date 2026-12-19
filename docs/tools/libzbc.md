@@ -229,6 +229,7 @@ shown in the table below:
 | Tool | Description |
 | :--- | :---------- |
 | gzbc | gzbc provides a graphical user interface showing zone information of a zoned device |
+| gzviewer | gzviewer provides a simpler graphical user interface showing the write pointer position and zone state of a zoned device |
 | zbc_info | Get information on a disk |
 | zbc_report_zones | List the zones of a device |
 | zbc_reset_zone | Reset the write pointer of sequential zones |
