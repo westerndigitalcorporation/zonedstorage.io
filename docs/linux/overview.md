@@ -167,6 +167,12 @@ title="Kernel versions and supported features"/>
   devices to users, and thus allows the execution of unmodified applications
   using files to manage data.
 
+* **Zone Write Granularity** Kernel 5.12 added the read-only
+  `zone_write_granularity` device queue attribute, which reports the minimum
+  size and alignment of write operations to the sequential zones of a device
+  (see
+  [Zone Write Granularity](/docs/linux/zbd-api#zone-write-granularity)).
+
 * **Zone Write Plugging** Kernel version 6.10 introduced an improved write
   ordering control for zoned block devices. This is implemented as a generic
   feature of the block layer. [Zone Write
