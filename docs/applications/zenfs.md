@@ -67,8 +67,10 @@ installing *ZenFS*.
 
 ### Building and Installing ZenFS
 
-*ZenFS* is embedded into RocksDB. It is available as a submodule in RocksDB
-and must be explicitly enabled when compiling RocksDB.
+*ZenFS* is built as a *RocksDB* file system plugin: the *ZenFS* repository
+is placed inside the *RocksDB* source tree and enabled with
+`ROCKSDB_PLUGINS=zenfs` when building. The *zenfs* command line utility is
+then built separately in the plugin's `util` directory.
 
 Instructions that explain how to compile and install RocksDB with *ZenFS* are
 maintained in the *ZenFS* project <a
