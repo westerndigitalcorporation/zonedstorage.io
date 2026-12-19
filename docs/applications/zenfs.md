@@ -55,7 +55,9 @@ USENIX ATC 2021 article.
 
 ### Prerequisites
 
-*ZenFS* requires Linux kernel version 5.9 or newer. The kernel used must
+*ZenFS* requires Linux kernel version 5.4 or newer for host-managed zoned
+block devices in general, and 5.9 or newer for NVMe ZNS devices. It works
+with *RocksDB* version 6.19.3 or later. The kernel used must
 be configured with
 [zoned block device support enabled](/docs/linux/config).
 
