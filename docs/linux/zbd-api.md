@@ -412,6 +412,13 @@ its cached zone information instead of accessing the device. In such a report,
 implicitly open, explicitly open and closed zones are all reported with the
 condition `BLK_ZONE_COND_ACTIVE` (0xFF).
 
+:::note
+The [*libzbd*](/docs/tools/libzbd) library uses *BLKREPORTZONE*, so a zone
+report obtained through *libzbd* always reads the zone conditions from the
+device. The cached zone report of *BLKREPORTZONEV2* is not exposed by the
+*libzbd* application programming interface.
+:::
+
 ### Obtaining Zone Information
 
 The *BLKREPORTZONE* command allows an application to obtain a device's zone
