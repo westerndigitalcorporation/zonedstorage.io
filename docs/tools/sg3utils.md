@@ -92,7 +92,8 @@ module is loaded:
 # cat /proc/modules | grep sg
 ```
 
-If the output of this command is empty, the *sg* driver is loaded:
+If the output of this command is empty, the *sg* driver is not loaded. Load it
+with:
 
 ```plaintext
 # modprobe sg
