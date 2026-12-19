@@ -64,6 +64,7 @@ can perform:
 | NVME_ZNS_ZSA_RESET | Sets the zone state to Empty |
 | NVME_ZNS_ZSA_OFFLINE | Sets the zone state to Offline  |
 | NVME_ZNS_ZSA_SET_DESC_EXT | Sets the zone descriptor extension data, if available |
+| NVME_ZNS_ZSA_ZRWA_FLUSH | Flushes the LBAs written to a zone random write area (ZRWA) to the zone |
 
 </center>
 
