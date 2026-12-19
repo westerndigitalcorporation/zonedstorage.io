@@ -280,8 +280,9 @@ Linux.
   placed. This allows an efficient host implementation, because (1) the write
   pointer does not have to be tracked and (2) write commands do not have to be
   ordered.  The Linux IO stack has been enabled to use this with kernel version
-  5.8 and the NVMe driver requires the device to support this optional command
-  in order for the namespace to be usable through the kernel.
+  5.8. The NVMe driver requires zone append support for a namespace to be
+  bound read-write. Since kernel 5.15, a namespace without zone append support
+  is bound in read-only mode.
 
 All known ZBC and ZAC host-managed hard disks that are available on the market
 today have characteristics compatible with these requirements and can operate
