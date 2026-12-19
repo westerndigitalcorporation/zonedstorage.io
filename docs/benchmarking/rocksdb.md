@@ -24,7 +24,7 @@ collection.
 The following command will replicate the performance tests shown in the paper.
 
 ```plaintext
-# python3 ./run.py -d /dev/nvmeXnX -b zns_atc_paper_eval
+# python3 ./run.py -d /dev/nvmeXnX -b usenix_atc_2021_zns_eval
 ```
 
 :::note
