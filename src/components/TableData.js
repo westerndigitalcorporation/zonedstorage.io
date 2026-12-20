@@ -8,7 +8,7 @@ export const FedoraZbdSupport = [
         /* Data for the ZBD Support Table*/
         {
             distribution: "44",
-            kernel: "7.3.9",
+            kernel: "7.3.10",
             zbczac: "Yes",
             nvmezns: "Yes",
             nullblk: "Yes",
@@ -17,7 +17,7 @@ export const FedoraZbdSupport = [
         },
         {
             distribution: "45",
-            kernel: "7.3.9",
+            kernel: "7.3.10",
             zbczac: "Yes",
             nvmezns: "Yes",
             nullblk: "Yes",
@@ -222,7 +222,7 @@ export const FedoraDeviceMapper = [
         /* Data for the File Systems and Device Mapper Table*/
         {
             distribution: "44",
-            kernel: "7.3.9",
+            kernel: "7.3.10",
             f2fs:"Yes",
             zonefs: "Yes",
             zbczac: "Yes",
@@ -235,7 +235,7 @@ export const FedoraDeviceMapper = [
         },
         {
             distribution: "45",
-            kernel: "7.3.9",
+            kernel: "7.3.10",
             f2fs:"Yes",
             zonefs: "Yes",
             zbczac: "Yes",
