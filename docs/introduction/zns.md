@@ -16,7 +16,7 @@ each zone can be read in any order but must be written sequentially.
 
 The <a href="https://nvmexpress.org/" target="_blank">NVM Express (NVMe)
 organization</a> released as part of the NVMe 2.0 specifications
-the <a href="https://nvmexpress.org/developers/nvme-command-set-specifications/"
+the <a href="https://nvmexpress.org/specification/nvme-zoned-namespaces-zns-command-set-specification"
 target="_blank">NVMe Zoned Namespace Command Set specification</a>. The latest
 revision of this specification available is 1.5. The specification defines a
 command interface that applies to all NVMe defined command transport. This
