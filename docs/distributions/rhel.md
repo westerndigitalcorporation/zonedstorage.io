@@ -67,6 +67,7 @@ packages.
 
 * Libraries related packages:
     - *libblkid* (and *libblkid-devel*)
+    - *libnvme* (and *libnvme-devel*, the library *nvme-cli* is built on)
 
 The file systems user utilities and libraries supporting zoned block devices
 need to be compiled from source (e.g. *zonefs-tools*, *btrfs-progs*, and

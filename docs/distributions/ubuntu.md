@@ -54,7 +54,9 @@ dm-zoned device mapper.
 ## Available Pre-Compiled Packages
 
 Since release 24.04 LTS, Ubuntu provides pre-compiled application and library
-packages supporting zoned block devices.
+packages supporting zoned block devices. Most of them are in the *universe*
+component, which is enabled by default on desktop installations and must be
+enabled explicitly with *add-apt-repository universe* on others.
 
 Available packages are:
 
@@ -65,6 +67,7 @@ Available packages are:
 
 * Libraries related packages:
     - *libblkid1* (and *libblkid-dev*)
+    - *libnvme1t64* (and *libnvme-dev*, the library *nvme-cli* is built on)
     - *libzbd2t64* (and *libzbd-dev*)
     - *zbd-utils* (includes both command line and graphical tools)
 

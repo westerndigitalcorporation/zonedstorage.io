@@ -58,6 +58,7 @@ Available packages are:
 
 * Libraries related packages:
     - *libblkid1* (and *libblkid-dev*)
+    - *libnvme1t64* (and *libnvme-dev*, the library *nvme-cli* is built on)
     - *libzbd2t64* (and *libzbd-dev*)
     - *zbd-utils* (includes both command line and graphical tools)
 
