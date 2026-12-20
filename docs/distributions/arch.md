@@ -60,7 +60,7 @@ from source by their maintainers.
 * System utility packages:
     - *util-linux*
     - *nvme-cli*
-    - *sg3-utils*
+    - *sg3_utils*
 
 * Library related Packages:
     - *libzbd* (includes cli and gtk tools; AUR)
