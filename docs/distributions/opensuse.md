@@ -60,7 +60,8 @@ Tumbleweed offers support for all file systems and device mapper targets.
 ## Available Pre-Compiled Packages
 
 openSUSE provides a comprehensive set of pre-compiled application and library
-packages supporting zoned block devices.
+packages supporting zoned block devices, with one exception: *libzbd* is not
+packaged and must be compiled from source.
 
 * System utilities packages:
     - *util-linux* (*blkzone* utility)
@@ -70,9 +71,6 @@ packages supporting zoned block devices.
 * Libraries related packages:
     - *libblkid1* (and *libblkid-devel*)
     - *libnvme1* (and *libnvme-devel*)
-    - *libzbd* (and *libzbd-devel*)
-    - *libzbd-cli-tools*
-    - *libzbd-gtk-tools*
 
 * File systems related packages:
     - *zonefs-tools*
