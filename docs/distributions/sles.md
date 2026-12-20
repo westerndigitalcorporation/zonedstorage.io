@@ -40,10 +40,9 @@ available distribution releases.
 
 The kernels of SLES 15.7, SLES 16.0 and SLES 16.1 include loadable modules for the
 *btrfs* file system and for all device mapper targets that have zoned storage
-support. SLES 15.7 also includes the *zonefs* file system
-(CONFIG_ZONEFS_FS=m); SLES 16 does not. None of the three include the
-*f2fs* file system nor zoned *XFS* support (the kernel configuration
-options CONFIG_F2FS_FS and CONFIG_XFS_RT are not set).
+support. None of the three include the *zonefs*, *f2fs* file system nor
+zoned *XFS* support (the kernel configuration options CONFIG_ZONEFS_FS,
+CONFIG_F2FS_FS and CONFIG_XFS_RT are not set).
 
 <div>
     <table class="table-dist">

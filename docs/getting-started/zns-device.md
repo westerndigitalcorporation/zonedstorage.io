@@ -197,8 +197,13 @@ The options and parameters related to Zoned Namespaces are as follows:
 | zoned.cross_read=*BOOL* | off | Set to "on" to allow reads to cross zone boundaries. |
 | zoned.max_active=*UINT32* | 0 | Set the maximum number of active resources (MAR). The default (0) allows all zones to be active. |
 | zoned.max_open=*UINT32* | 0 | Set the maximum number of open resources (MOR).  The default (0) allows all zones to be open. If ``zoned.max_active`` is specified, this value must be less than or equal to that. |
+| zoned.numzrwa=*UINT32* | 0 | Set the number of zone random write area (ZRWA) resources. Only used when *zoned.zrwas* is set; the default (0) uses all zones. If *zoned.max_active* is specified, this value must be less than or equal to that. |
+| zoned.zrwas=*SIZE* | 0 | Set the zone random write area size (ZRWAS). Setting a value enables ZRWA support in the emulated namespace: the namespace sets the ZRWASUP bit of the Optional Zoned Command Support field and reports the ZRWA identify fields. Must be a multiple of the logical block size. |
+| zoned.zrwafg=*SIZE* | logical block size | Set the zone random write area flush granularity (ZRWAFG). *zoned.zrwas* must be a multiple of this value. |
 
 </center>
+
+The *zoned.numzrwa*, *zoned.zrwas* and *zoned.zrwafg* options have been available since *QEMU* 7.0.
 
 ## *QEMU* Execution Example
 

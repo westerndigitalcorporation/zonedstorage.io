@@ -281,8 +281,8 @@ Verify its current state:
 ```plaintext
 # nvme zns report-zones /dev/nvme1n1 -d 2
 nr_zones: 373
-SLBA: 0x0        WP: 0          Cap: 0x100000   State: OFFLINE      Type: SEQWRITE_REQ   Attrs: 0x0
-SLBA: 0x100000   WP: 0x100000   Cap: 0x100000   State: EMPTY        Type: SEQWRITE_REQ   Attrs: 0x0
+SLBA: 0x0        WP: 0xffffffffffffffff Cap: 0x100000   State: OFFLINE      Type: SEQWRITE_REQ   Attrs: 0x0
+SLBA: 0x100000   WP: 0x100000           Cap: 0x100000   State: EMPTY        Type: SEQWRITE_REQ   Attrs: 0x0
 ```
 
 ### Zone Append

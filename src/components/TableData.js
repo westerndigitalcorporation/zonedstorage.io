@@ -374,7 +374,7 @@ export const SLESDeviceMapper = [
             distribution: "15.7",
             kernel: "6.4",
             f2fs:"No",
-            zonefs: "Yes",
+            zonefs: "No",
             zbczac: "Yes",
             zns: "Yes",
             linear: "Yes",
