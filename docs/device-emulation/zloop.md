@@ -16,8 +16,7 @@ one regular file per zone as backing storage:
 * A sequential write required zone is backed by a file whose size is the amount
   of data written to the zone, that is, the file size is the zone write pointer
   position. Resetting a zone truncates the backing file to zero, and finishing
-  the zone extends the size of the backing file to its maximum size (the zone
-  size).
+  the zone extends the size of the backing file to the zone capacity.
 
 Because data is stored in files rather than in system memory, *zloop* can
 emulate devices that have a capacity much larger than the size of the host
