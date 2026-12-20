@@ -32,8 +32,8 @@ latencies) and increased capacity.
 
 :::note
 See <a href="https://www.usenix.org/conference/atc21/presentation/bjorling"
-target="_blank">ZNS: Avoiding the Flash-Based Block Interface Tax for
-Flash-Based SSDs</a> for a deep dive on SSDs with Zoned Namespace support. The
+target="_blank">ZNS: Avoiding the Block Interface Tax for Flash-based
+SSDs</a> for a deep dive on SSDs with Zoned Namespace support. The
 article was published at USENIX ATC 2021.
 :::
 
