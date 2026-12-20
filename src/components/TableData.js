@@ -51,7 +51,7 @@ export const DebianZbdSupport = [
 export const ArchZBDSupport = [
         {
             distribution: "Arch",
-            kernel: "6.1 +",
+            kernel: "7.3",
             zbczac: "Yes",
             nvmezns: "Yes",
             nullblk: "Yes",
@@ -252,7 +252,7 @@ export const FedoraDeviceMapper = [
 export const ArchDeviceMapper = [
         {
             distribution: "Arch",
-            kernel: "6.1 + ",
+            kernel: "7.3",
             f2fs:"Yes",
             zonefs: "Yes",
             zbczac: "Yes",
